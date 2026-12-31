@@ -438,6 +438,72 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
       document.querySelectorAll(".waves animate").forEach(a => a.remove());
     }
   </script>
+
+  <!-- Ondas separadas estilo Apple -->
+  <script>
+    (() => {
+      const canvas = document.getElementById("wave-sep");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* Capas de atrás hacia adelante. y = posición vertical relativa (0 arriba, 1 abajo) */
+      const layers = [
+        { y: 0.42, amp: 14, freq: 0.012, speed: 0.9, phase: 0,   color: "--wave-blue", alpha: 0.45 },
+        { y: 0.56, amp: 18, freq: 0.009, speed: 1.2, phase: 1.8, color: "--wave-gold", alpha: 0.85 },
+        { y: 0.72, amp: 22, freq: 0.011, speed: 1.6, phase: 3.4, color: "--wave-blue", alpha: 1 }
+      ];
+
+      let w = 0, h = 0, dpr = 1, t = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        w = r.width;
+        h = r.height;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+
+      function colorDe(varName) {
+        return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        layers.forEach((L) => {
+          ctx.globalAlpha = L.alpha;
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 8) {
+            const y =
+              h * L.y +
+              Math.sin(x * L.freq + t * L.speed + L.phase) * L.amp +
+              Math.cos(x * L.freq * 0.5 - t * L.speed * 0.7) * L.amp * 0.4;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = colorDe(L.color);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function loop() {
+        t += 0.02;
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      new ResizeObserver(resize).observe(canvas);
+      resize();
+      if (!reduce) requestAnimationFrame(loop);
+    })();
+  </script>
+
 </BaseLayout>
 
 <style>
