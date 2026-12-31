@@ -175,19 +175,21 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
   }
   .wave-blue {
     stroke: var(--brand-blue);
-    animation: blue-motion 9s ease-in-out infinite alternate;
+    will-change: transform;
+    animation: wave-updown-blue 5.5s ease-in-out infinite;
   }
   .wave-yellow {
     stroke: var(--brand-yellow);
-    animation: yellow-motion 11s ease-in-out infinite alternate;
+    will-change: transform;
+    animation: wave-updown-yellow 7s ease-in-out infinite;
   }
-  @keyframes blue-motion {
-    0% { transform: translateX(-15px) translateY(3px); }
-    100% { transform: translateX(15px) translateY(-3px); }
+  @keyframes wave-updown-blue {
+    0%, 100% { transform: translateY(-12px) translateX(-6px); }
+    50% { transform: translateY(12px) translateX(6px); }
   }
-  @keyframes yellow-motion {
-    0% { transform: translateX(15px) translateY(-2px); }
-    100% { transform: translateX(-15px) translateY(2px); }
+  @keyframes wave-updown-yellow {
+    0%, 100% { transform: translateY(10px) translateX(6px); }
+    50% { transform: translateY(-10px) translateX(-6px); }
   }
   @media (max-width: 768px) {
     .sivar-waves { height: 65px; }
