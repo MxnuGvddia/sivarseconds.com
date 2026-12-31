@@ -28,42 +28,40 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
       <div class="waves" aria-hidden="true">
-        <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice">
           <defs>
-            <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="var(--wave-blue-top)"/>
-              <stop offset="1" stop-color="var(--wave-blue-bottom)"/>
+            <linearGradient id="gAzul" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3AA8E8"/>
+              <stop offset="1" stop-color="#0B4A78"/>
+            </linearGradient>
+            <linearGradient id="gOscura" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3A4655"/>
+              <stop offset="1" stop-color="#14202C"/>
             </linearGradient>
           </defs>
 
-          <!-- Cinta dorada superior -->
-          <path fill="var(--wave-gold)" d="M0 38 C480 4 960 48 1440 28 C960 32 480 42 0 58 Z">
-            <animate attributeName="d" dur="8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"
-              values="M0 38 C480 4 960 48 1440 28 C960 32 480 42 0 58 Z;M0 26 C480 48 960 4 1440 40 C960 52 480 28 0 46 Z;M0 38 C480 4 960 48 1440 28 C960 32 480 42 0 58 Z"/>
+          <!-- 1. Dorada superior: cinta fina que sube y baja -->
+          <path fill="#E5AD22" d="M0 78 C380 22 1000 18 1440 44 C1000 46 380 62 0 78 Z">
+            <animate attributeName="d" dur="10s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"
+              values="M0 78 C380 22 1000 18 1440 44 C1000 46 380 62 0 78 Z;M0 78 C380 34 1000 10 1440 44 C1000 52 380 70 0 78 Z;M0 78 C380 22 1000 18 1440 44 C1000 46 380 62 0 78 Z"/>
           </path>
 
-          <!-- Cinta azul delgada -->
-          <path fill="var(--wave-blue)" d="M0 76 C480 46 960 84 1440 62 C960 76 480 82 0 94 Z">
-            <animate attributeName="d" dur="10s" begin="-2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"
-              values="M0 76 C480 46 960 84 1440 62 C960 76 480 82 0 94 Z;M0 64 C480 84 960 46 1440 76 C960 88 480 70 0 84 Z;M0 76 C480 46 960 84 1440 62 C960 76 480 82 0 94 Z"/>
+          <!-- 2. Azul delgada: sube por la izquierda y baja hacia la derecha -->
+          <path fill="#168BCB" d="M0 112 C400 64 1000 96 1440 74 C1000 100 400 84 0 112 Z">
+            <animate attributeName="d" dur="12s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"
+              values="M0 112 C400 64 1000 96 1440 74 C1000 100 400 84 0 112 Z;M0 112 C400 80 1000 70 1440 74 C1000 92 400 108 0 112 Z;M0 112 C400 64 1000 96 1440 74 C1000 100 400 84 0 112 Z"/>
           </path>
 
-          <!-- Banda azul grande con degradado -->
-          <path fill="url(#gBlue)" d="M0 112 C480 78 960 118 1440 96 C960 118 480 132 0 150 Z">
-            <animate attributeName="d" dur="11s" begin="-4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"
-              values="M0 112 C480 78 960 118 1440 96 C960 118 480 132 0 150 Z;M0 98 C480 118 960 78 1440 110 C960 132 480 112 0 136 Z;M0 112 C480 78 960 118 1440 96 C960 118 480 132 0 150 Z"/>
+          <!-- 3. Principal azul con degradado: la cinta más gruesa -->
+          <path fill="url(#gAzul)" d="M0 140 C400 100 1000 128 1440 112 C1000 140 400 160 0 140 Z">
+            <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"
+              values="M0 140 C400 100 1000 128 1440 112 C1000 140 400 160 0 140 Z;M0 140 C400 120 1000 100 1440 112 C1000 124 400 150 0 140 Z;M0 140 C400 100 1000 128 1440 112 C1000 140 400 160 0 140 Z"/>
           </path>
 
-          <!-- Cinta dorada inferior -->
-          <path fill="var(--wave-gold)" d="M0 158 C480 136 960 166 1440 148 C960 162 480 168 0 178 Z">
-            <animate attributeName="d" dur="9s" begin="-3s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"
-              values="M0 158 C480 136 960 166 1440 148 C960 162 480 168 0 178 Z;M0 148 C480 166 960 136 1440 160 C960 174 480 156 0 168 Z;M0 158 C480 136 960 166 1440 148 C960 162 480 168 0 178 Z"/>
-          </path>
-
-          <!-- Base azul marino -->
-          <path fill="var(--wave-navy)" d="M0 176 C480 158 960 180 1440 168 L1440 200 L0 200 Z">
-            <animate attributeName="d" dur="12s" begin="-5s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"
-              values="M0 176 C480 158 960 180 1440 168 L1440 200 L0 200 Z;M0 166 C480 180 960 158 1440 178 L1440 200 L0 200 Z;M0 176 C480 158 960 180 1440 168 L1440 200 L0 200 Z"/>
+          <!-- 4. Azul inferior fina -->
+          <path fill="#168BCB" opacity=".9" d="M0 168 C400 140 1000 160 1440 150 C1000 172 400 180 0 168 Z">
+            <animate attributeName="d" dur="11s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1"
+              values="M0 168 C400 140 1000 160 1440 150 C1000 172 400 180 0 168 Z;M0 168 C400 152 1000 140 1440 150 C1000 166 400 176 0 168 Z;M0 168 C400 140 1000 160 1440 150 C1000 172 400 180 0 168 Z"/>
           </path>
         </svg>
       </div>
