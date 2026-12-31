@@ -1,0 +1,135 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
+import EnvioInfo from "../../components/EnvioInfo.astro";
+import products from "../../data/productos.json";
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product } = Astro.props;
+const vendido = product.estado === "vendido";
+---
+<BaseLayout title={`${product.nombre} | SIVAR Seconds`} description={product.descripcion}>
+  <Header />
+  <main id="contenido" class="product-page">
+    <div class="container-shell product-layout">
+      <div class="product-gallery">
+        <div class="gallery-main">
+          <img src={product.imagen} alt={product.imagenAlt || product.nombre} width="800" height="1000" loading="eager" />
+        </div>
+      </div>
+      <div class="product-info">
+        <p class="eyebrow">{product.categoria}</p>
+        <h1 class="product-name">{product.nombre}</h1>
+        <div class="product-badges">
+          <Badge variant={vendido ? "vendido" : "disponible"}>{vendido ? "Vendido" : "Disponible"}</Badge>
+          <Badge variant="neutral">Talla {product.talla}</Badge>
+        </div>
+        <p class="product-price">${product.precio.toFixed(2)}</p>
+        <EnvioInfo precio={product.precio} cantidadPrendas={1} showHint={true} />
+        <p class="product-desc">{product.descripcion}</p>
+
+        <div class="product-actions">
+          <button
+            type="button"
+            class="btn-primary-action"
+            data-add-cart
+            data-slug={product.slug}
+            data-nombre={product.nombre}
+            data-precio={product.precio}
+            data-talla={product.talla}
+            data-imagen={product.imagen}
+            disabled={vendido}
+          >
+            {vendido ? "No disponible" : "Agregar al carrito"}
+          </button>
+          <button type="button" class="btn-secondary-action" data-fav-detail data-slug={product.slug} aria-pressed="false">
+            Guardar en favoritos
+          </button>
+        </div>
+        <p class="product-note">Prenda de segunda mano. Revisa la descripción y fotos antes de comprar.</p>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  // add to cart
+  const btn = document.querySelector<HTMLButtonElement>("[data-add-cart]");
+  btn?.addEventListener("click", () => {
+    if (btn.disabled) return;
+    const item = {
+      slug: btn.dataset.slug,
+      nombre: btn.dataset.nombre,
+      precio: Number(btn.dataset.precio),
+      talla: btn.dataset.talla,
+      imagen: btn.dataset.imagen,
+      qty: 1,
+    };
+    let cart: any[] = [];
+    try { cart = JSON.parse(localStorage.getItem("sivar-cart") || "[]"); } catch {}
+    const existing = cart.find((i) => i.slug === item.slug);
+    if (existing) existing.qty = (Number(existing.qty) || 1) + 1;
+    else cart.push(item);
+    localStorage.setItem("sivar-cart", JSON.stringify(cart));
+    window.dispatchEvent(new Event("cart:updated"));
+    btn.textContent = "Agregado ✓";
+    setTimeout(() => { btn.textContent = "Agregar al carrito"; }, 1400);
+  });
+
+  // favorite
+  const fav = document.querySelector<HTMLButtonElement>("[data-fav-detail]");
+  const KEY = "sivar-favs";
+  function readFavs(): string[] { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
+  function sync() {
+    if (!fav) return;
+    const on = readFavs().includes(fav.dataset.slug || "");
+    fav.setAttribute("aria-pressed", String(on));
+    fav.textContent = on ? "Guardado en favoritos" : "Guardar en favoritos";
+  }
+  sync();
+  fav?.addEventListener("click", () => {
+    const slug = fav.dataset.slug || "";
+    const favs = readFavs();
+    const idx = favs.indexOf(slug);
+    if (idx >= 0) favs.splice(idx, 1); else favs.push(slug);
+    localStorage.setItem(KEY, JSON.stringify(favs));
+    sync();
+  });
+</script>
+
+<style>
+  .product-page { padding: var(--space-10) 0 var(--space-16); }
+  .product-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-10); align-items: start; }
+  .gallery-main { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4/5; }
+  .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+  .eyebrow { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-3); }
+  .product-name { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: var(--font-weight-bold); color: var(--color-text); line-height: var(--leading-tight); margin-bottom: var(--space-4); }
+  .product-badges { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap; }
+  .product-price { font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--color-text); margin-bottom: var(--space-2); }
+  .product-desc { color: var(--color-text-muted); line-height: var(--leading-relaxed); margin: var(--space-6) 0; max-width: 60ch; }
+  .product-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-6) 0; }
+  .btn-primary-action {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.875rem 1.5rem;
+    border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary);
+    font-weight: var(--font-weight-semibold); font-size: var(--text-sm); border: 1px solid transparent;
+    transition: transform var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
+  }
+  .btn-primary-action:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn-primary-action:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-secondary-action {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.875rem 1.5rem;
+    border-radius: var(--radius-md); background: transparent; color: var(--color-text);
+    font-weight: var(--font-weight-semibold); font-size: var(--text-sm); border: 1px solid var(--color-border);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .btn-secondary-action:hover { background: var(--color-surface); }
+  .product-note { font-size: var(--text-sm); color: var(--color-text-muted); }
+  @media (max-width: 900px) { .product-layout { grid-template-columns: 1fr; gap: var(--space-6); } }
+</style>

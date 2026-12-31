@@ -1,0 +1,33 @@
+---
+import { calcularEnvio } from "../lib/shipping";
+
+interface Props {
+  precio: number;
+  cantidadPrendas?: number;
+  showHint?: boolean;
+}
+const { precio, cantidadPrendas = 1, showHint = false } = Astro.props;
+const { etiqueta, incluido } = calcularEnvio({ subtotal: precio, cantidadPrendas });
+---
+<p class:list={["envio-info", { "envio-info--incluido": incluido }]}>
+  <span class="envio-label">{etiqueta}</span>
+  {showHint && !incluido && <span class="envio-hint">Con una segunda prenda el envío queda incluido.</span>}
+</p>
+
+<style>
+  .envio-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .envio-info--incluido .envio-label {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+  .envio-hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+interface Props {
+  variant?: "disponible" | "vendido" | "neutral";
+  class?: string;
+}
+const { variant = "neutral", class: className } = Astro.props;
+---
+<span class:list={["badge", `badge--${variant}`, className]}>
+  <slot />
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-full);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .badge--disponible {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .badge--vendido {
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+  .badge--neutral {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+</style>

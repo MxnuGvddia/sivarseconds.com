@@ -1,0 +1,178 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+const nav = [
+  { href: "/", label: "Inicio" },
+  { href: "/catalogo/", label: "Catálogo" },
+  { href: "/colecciones/", label: "Colecciones" },
+  { href: "/sobre-nosotros/", label: "Nosotros" },
+];
+const current = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container-shell header-inner">
+    <a class="brand" href="/" aria-label="SIVAR Seconds inicio">
+      <img class="brand-logo" src="/img/logo-sivar-seconds.png" alt="SIVAR Seconds" width="180" height="64" />
+    </a>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
+      <span class="sr-only">Abrir menú</span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <nav class="main-nav" id="main-nav" aria-label="Principal" data-nav>
+      <ul class="nav-list">
+        {nav.map((item) => (
+          <li>
+            <a class:list={["nav-link", { active: current === item.href }]} href={item.href} aria-current={current === item.href ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-btn" href="/catalogo/?focus=buscar" aria-label="Buscar en catálogo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m16.5 16.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <a class="icon-btn" href="/carrito/" aria-label="Ver carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 5h2l1.2 9h10.6l1.7-6.5H7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="16" cy="18" r="1.2" fill="currentColor"/>
+        </svg>
+        <span class="cart-count" data-cart-count aria-label="0 artículos">0</span>
+      </a>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    nav?.classList.toggle("is-open", !open);
+  });
+  // contador de carrito desde localStorage
+  function syncCartCount() {
+    try {
+      const raw = localStorage.getItem("sivar-cart");
+      const items = raw ? JSON.parse(raw) : [];
+      const count = Array.isArray(items) ? items.reduce((a: number, it: any) => a + (Number(it.qty) || 1), 0) : 0;
+      document.querySelectorAll<HTMLElement>("[data-cart-count]").forEach((el) => {
+        el.textContent = String(count);
+        el.setAttribute("aria-label", count + (count === 1 ? " artículo" : " artículos"));
+        el.classList.toggle("has-items", count > 0);
+      });
+    } catch { /* noop */ }
+  }
+  syncCartCount();
+  window.addEventListener("storage", syncCartCount);
+  window.addEventListener("cart:updated", syncCartCount);
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .header-inner {
+    min-height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .brand-logo {
+    display: block;
+    height: 56px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .main-nav { margin-left: auto; margin-right: var(--space-4); }
+  .nav-list { display: flex; align-items: center; gap: var(--space-5); list-style: none; }
+  .nav-link {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    padding-block: var(--space-2);
+    border-bottom: 2px solid transparent;
+    transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  }
+  .nav-link:hover { color: var(--color-text); }
+  .nav-link.active { color: var(--color-text); border-bottom-color: var(--color-accent); }
+
+  .header-actions { display: flex; align-items: center; gap: var(--space-1); }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    position: relative;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--color-surface); }
+  .cart-count {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 10px;
+    font-weight: var(--font-weight-bold);
+    line-height: 18px;
+    text-align: center;
+    display: none;
+  }
+  .cart-count.has-items { display: block; }
+
+  .menu-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-md); color: var(--color-text); margin-left: auto; }
+  .menu-toggle:hover { background: var(--color-surface); }
+
+  @media (max-width: 768px) {
+    .menu-toggle { display: inline-flex; }
+    .main-nav {
+      display: none;
+      position: absolute;
+      top: calc(100% + 1px);
+      left: 0;
+      right: 0;
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+      padding: var(--space-4);
+      margin: 0;
+    }
+    .main-nav.is-open { display: block; }
+    .nav-list { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+    .nav-link { display: block; padding: var(--space-2) 0; font-size: var(--text-base); }
+    .header-actions { margin-left: 0; }
+  }
+</style>
+

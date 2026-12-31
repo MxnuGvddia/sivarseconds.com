@@ -1,0 +1,90 @@
+[
+  {
+    "slug": "chaqueta-denim-clasica",
+    "nombre": "Chaqueta Denim Clásica",
+    "precio": 14,
+    "categoria": "Chaquetas",
+    "talla": "M",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Chaqueta de mezclilla azul, talla M",
+    "descripcion": "Chaqueta de mezclilla en excelente estado. Ideal para clima fresco."
+  },
+  {
+    "slug": "sudadera-nike-gris",
+    "nombre": "Sudadera Nike Gris",
+    "precio": 18,
+    "categoria": "Sudaderas",
+    "talla": "L",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Sudadera gris Nike, talla L",
+    "descripcion": "Sudadera original, suave y cómoda. Uso mínimo."
+  },
+  {
+    "slug": "camiseta-basica-blanca",
+    "nombre": "Camiseta Básica Blanca",
+    "precio": 6.5,
+    "categoria": "Camisetas",
+    "talla": "S",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Camiseta básica blanca, talla S",
+    "descripcion": "Camiseta básica en buen estado, perfecta para uso diario."
+  },
+  {
+    "slug": "pantalon-chino-beige",
+    "nombre": "Pantalón Chino Beige",
+    "precio": 11,
+    "categoria": "Pantalones",
+    "talla": "32",
+    "estado": "vendido",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Pantalón chino beige, talla 32",
+    "descripcion": "Pantalón chino en tono beige, corte recto."
+  },
+  {
+    "slug": "sueter-cuello-redondo",
+    "nombre": "Suéter Cuello Redondo",
+    "precio": 9.99,
+    "categoria": "Suéteres",
+    "talla": "M",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Suéter cuello redondo, talla M",
+    "descripcion": "Suéter tejido, color neutro, en excelente estado."
+  },
+  {
+    "slug": "chaqueta-ligera-negra",
+    "nombre": "Chaqueta Ligera Negra",
+    "precio": 16,
+    "categoria": "Chaquetas",
+    "talla": "L",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Chaqueta ligera negra, talla L",
+    "descripcion": "Chaqueta ligera negra, versátil para cualquier ocasión."
+  },
+  {
+    "slug": "camiseta-grafica-vintage",
+    "nombre": "Camiseta Gráfica Vintage",
+    "precio": 8,
+    "categoria": "Camisetas",
+    "talla": "M",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Camiseta gráfica vintage, talla M",
+    "descripcion": "Camiseta con gráfico vintage, prenda única."
+  },
+  {
+    "slug": "sudadera-capucha-azul",
+    "nombre": "Sudadera con Capucha Azul",
+    "precio": 13.5,
+    "categoria": "Sudaderas",
+    "talla": "XL",
+    "estado": "disponible",
+    "imagen": "/img/placeholder-product.svg",
+    "imagenAlt": "Sudadera con capucha azul, talla XL",
+    "descripcion": "Sudadera con capucha, color azul, muy cómoda."
+  }
+]

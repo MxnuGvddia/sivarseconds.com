@@ -1,0 +1,146 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+<BaseLayout title="Carrito | SIVAR Seconds" description="Revisa tus prendas y el envío calculado según el valor y la cantidad.">
+  <Header />
+  <main id="contenido" class="page-main">
+    <div class="container-shell">
+      <p class="eyebrow">SIVAR Seconds</p>
+      <h1 class="page-title">Tu carrito</h1>
+      <p class="page-sub">El envío se calcula según el valor y la cantidad de prendas. Con 2 o más prendas, el envío queda incluido.</p>
+
+      <div class="cart-layout">
+        <section aria-label="Prendas en el carrito">
+          <div id="cart-items"></div>
+          <p id="cart-empty" class="empty" hidden>
+            Tu carrito está vacío. <a href="/catalogo/" class="link">Ir al catálogo</a>
+          </p>
+        </section>
+
+        <aside class="summary" aria-label="Resumen">
+          <h2 class="summary-title">Resumen</h2>
+          <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+          <div class="summary-row"><span>Envío</span><span id="sum-envio">$0.00</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span id="sum-total">$0.00</span></div>
+          <p class="summary-note" id="sum-note"></p>
+          <a class="checkout-btn" href="mailto:hola@sivarseconds.com?subject=Pedido%20SIVAR%20Seconds" id="checkout-link">Coordinar pedido por correo</a>
+          <p class="summary-small">El checkout con pago en línea se habilitará próximamente.</p>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<script>
+  import { calcularTotal } from "../lib/shipping";
+
+  type CartItem = { slug: string; nombre: string; precio: number; talla: string; imagen?: string; qty: number };
+
+  const itemsEl = document.getElementById("cart-items")!;
+  const emptyEl = document.getElementById("cart-empty")!;
+  const subEl = document.getElementById("sum-subtotal")!;
+  const envEl = document.getElementById("sum-envio")!;
+  const totalEl = document.getElementById("sum-total")!;
+  const noteEl = document.getElementById("sum-note")!;
+  const checkoutLink = document.getElementById("checkout-link") as HTMLAnchorElement;
+
+  function money(n: number) { return "$" + n.toFixed(2); }
+  function read(): CartItem[] { try { return JSON.parse(localStorage.getItem("sivar-cart") || "[]"); } catch { return []; } }
+  function write(items: CartItem[]) { localStorage.setItem("sivar-cart", JSON.stringify(items)); window.dispatchEvent(new Event("cart:updated")); }
+
+  function render() {
+    const items = read();
+    if (items.length === 0) {
+      itemsEl.innerHTML = "";
+      emptyEl.hidden = false;
+      subEl.textContent = money(0); envEl.textContent = money(0); totalEl.textContent = money(0);
+      noteEl.textContent = "";
+      checkoutLink.href = "mailto:hola@sivarseconds.com?subject=Pedido%20SIVAR%20Seconds";
+      return;
+    }
+    emptyEl.hidden = true;
+    itemsEl.innerHTML = items.map((it, i) => `
+      <article class="cart-item">
+        <div class="cart-item-img">${it.imagen ? `<img src="${it.imagen}" alt="${it.nombre}" width="120" height="150" loading="lazy" />` : ""}</div>
+        <div class="cart-item-body">
+          <div class="cart-item-top">
+            <div>
+              <h2 class="cart-item-name"><a href="/producto/${it.slug}/">${it.nombre}</a></h2>
+              <p class="cart-item-meta">Talla ${it.talla || "-"}</p>
+            </div>
+            <p class="cart-item-price">${money(Number(it.precio))}</p>
+          </div>
+          <div class="cart-item-actions">
+            <label class="qty-label">Cant.
+              <input class="qty-input" type="number" min="1" max="10" value="${Number(it.qty) || 1}" data-qty="${i}" />
+            </label>
+            <button type="button" class="remove-btn" data-remove="${i}">Quitar</button>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    const subtotal = items.reduce((a, it) => a + Number(it.precio) * (Number(it.qty) || 1), 0);
+    const cantidad = items.reduce((a, it) => a + (Number(it.qty) || 1), 0);
+    const t = calcularTotal({ subtotal, cantidadPrendas: cantidad });
+    subEl.textContent = money(t.subtotal);
+    envEl.textContent = t.envio === 0 ? "Incluido" : money(t.envio);
+    (envEl as HTMLElement).style.color = t.envio === 0 ? "var(--color-accent)" : "";
+    totalEl.textContent = money(t.total);
+    noteEl.textContent = t.envio === 0 ? "Tu envío está incluido." : "Agrega una segunda prenda para obtener envío incluido.";
+
+    const lines = items.map(it => `- ${it.nombre} (Talla ${it.talla}, x${it.qty||1}) ${money(Number(it.precio))}`).join("%0A");
+    checkoutLink.href = `mailto:hola@sivarseconds.com?subject=Pedido%20SIVAR%20Seconds&body=Hola,%20quiero%20coordinar%20este%20pedido:%0A${lines}%0A%0ASubtotal:%20${money(t.subtotal)}%0AEnvío:%20${t.envio===0?'Incluido':money(t.envio)}%0ATotal:%20${money(t.total)}`;
+
+    itemsEl.querySelectorAll<HTMLInputElement>("[data-qty]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const idx = Number(input.dataset.qty);
+        const next = read();
+        next[idx].qty = Math.max(1, Math.min(10, Number(input.value) || 1));
+        write(next); render();
+      });
+    });
+    itemsEl.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.remove);
+        const next = read(); next.splice(idx, 1); write(next); render();
+      });
+    });
+  }
+
+  render();
+</script>
+
+<style>
+  .page-main { padding: var(--space-10) 0 var(--space-16); }
+  .eyebrow { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-3); }
+  .page-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: var(--font-weight-bold); color: var(--color-text); margin-bottom: var(--space-2); line-height: var(--leading-tight); }
+  .page-sub { color: var(--color-text-muted); margin-bottom: var(--space-8); max-width: 60ch; }
+  .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-8); align-items: start; }
+  .cart-item { display: grid; grid-template-columns: 110px 1fr; gap: var(--space-4); padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border); }
+  .cart-item-img { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 4/5; }
+  .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-item-top { display: flex; justify-content: space-between; gap: var(--space-4); }
+  .cart-item-name { font-size: var(--text-base); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .cart-item-name a:hover { color: var(--color-accent); }
+  .cart-item-meta { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+  .cart-item-price { font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .cart-item-actions { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-4); }
+  .qty-label { font-size: var(--text-sm); color: var(--color-text-muted); display: inline-flex; align-items: center; gap: var(--space-2); }
+  .qty-input { width: 64px; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.35rem 0.5rem; font: inherit; }
+  .remove-btn { background: none; border: 0; color: var(--color-text-muted); font-size: var(--text-sm); text-decoration: underline; cursor: pointer; }
+  .summary { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); position: sticky; top: calc(var(--header-height) + var(--space-4)); }
+  .summary-title { font-size: var(--text-lg); font-weight: var(--font-weight-semibold); color: var(--color-text); margin-bottom: var(--space-5); }
+  .summary-row { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .summary-total { border-top: 1px solid var(--color-border); margin-top: var(--space-3); padding-top: var(--space-4); color: var(--color-text); font-weight: var(--font-weight-bold); font-size: var(--text-base); }
+  .summary-note { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-relaxed); }
+  .checkout-btn { margin-top: var(--space-5); display: inline-flex; width: 100%; align-items: center; justify-content: center; min-height: 48px; padding: 0.875rem 1rem; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font-weight: var(--font-weight-semibold); font-size: var(--text-sm); text-decoration: none; }
+  .summary-small { margin-top: var(--space-3); font-size: var(--text-xs); color: var(--color-text-muted); line-height: var(--leading-relaxed); }
+  .empty { padding: var(--space-8); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); color: var(--color-text-muted); }
+  .link { color: var(--color-accent); }
+  @media (max-width: 900px) { .cart-layout { grid-template-columns: 1fr; } .summary { position: static; } }
+  @media (max-width: 560px) { .cart-item { grid-template-columns: 84px 1fr; } .cart-item-top { flex-direction: column; } }
+</style>

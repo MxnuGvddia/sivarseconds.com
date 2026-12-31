@@ -1,0 +1,229 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Button from "../components/Button.astro";
+import ProductCard from "../components/ProductCard.astro";
+import products from "../data/productos.json";
+
+const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4);
+---
+<BaseLayout title="SIVAR Seconds | Ropa de segunda mano con estilo">
+  <Header />
+  <main id="contenido">
+    <section class="hero" aria-label="Presentación">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-wave hero-wave--blue"></div>
+        <div class="hero-wave hero-wave--gold"></div>
+      </div>
+      <div class="container-shell hero-inner">
+        <p class="eyebrow">Moda sostenible en El Salvador</p>
+        <h1 class="hero-title">
+          <span class="hero-title-main">Ropa de segunda mano</span>
+          <span class="hero-title-accent">con estilo</span>
+        </h1>
+        <p class="hero-subtitle">
+          Prendas originales, en excelente estado y a precios accesibles.
+        </p>
+        <div class="hero-actions">
+          <Button href="/catalogo/" variant="primary">Ver catálogo</Button>
+          <Button href="/catalogo/?oferta=1" variant="secondary">Ofertas</Button>
+        </div>
+        <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
+      </div>
+    </section>
+
+    <section class="benefits" aria-label="Beneficios">
+      <div class="container-shell benefits-grid">
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v8H3V7Zm11 2h4l3 3v3h-7V9Z" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="18" r="1.5" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <h2 class="benefit-title">Envíos a todo el país</h2>
+          <p class="benefit-text">Tarifa según el valor de la prenda. Con 2 prendas, envío incluido.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3 19 6v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <h2 class="benefit-title">Prendas seleccionadas</h2>
+          <p class="benefit-text">Revisamos cada pieza para ofrecerte excelente estado y calidad.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 21c-4.5-2-7-5.5-7-9.5C5 7.4 8 4 12 4s7 3.4 7 7.5c0 4-2.5 7.5-7 9.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9 12c1.2-2.2 2.8-3.6 6-4-0.2 3.2-1.4 5.2-3.8 6.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <h2 class="benefit-title">Moda sostenible</h2>
+          <p class="benefit-text">Darle una segunda vida a la ropa reduce desperdicio y cuida el planeta.</p>
+        </div>
+        <div class="benefit">
+          <div class="benefit-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 3 14.9 8.9 21.5 9.8 16.8 14.4 17.9 21 12 17.8 6.1 21 7.2 14.4 2.5 9.8 9.1 8.9 12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 class="benefit-title">Marcas reconocidas</h2>
+          <p class="benefit-text">Encuentra marcas originales a precios accesibles.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="destacados-title">
+      <div class="container-shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Selección</p>
+            <h2 id="destacados-title" class="section-title">Prendas destacadas</h2>
+          </div>
+          <a class="section-link" href="/catalogo/">Ver todo el catálogo</a>
+        </div>
+        <div class="products-grid">
+          {destacados.map((p) => (
+            <ProductCard
+              nombre={p.nombre}
+              precio={p.precio}
+              imagen={p.imagen}
+              imagenAlt={p.imagenAlt}
+              estado={p.estado as "disponible" | "vendido"}
+              talla={p.talla}
+              slug={p.slug}
+              categoria={p.categoria}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft" aria-labelledby="colecciones-title">
+      <div class="container-shell">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Explora</p>
+            <h2 id="colecciones-title" class="section-title">Colecciones</h2>
+          </div>
+          <a class="section-link" href="/colecciones/">Ver colecciones</a>
+        </div>
+        <div class="collections-grid">
+          {["Chaquetas", "Sudaderas", "Suéteres", "Camisetas", "Pantalones"].map((name) => (
+            <a class="collection-card" href={`/catalogo/?categoria=${encodeURIComponent(name.toLowerCase())}`}>
+              <span class="collection-name">{name}</span>
+              <span class="collection-cta">Ver prendas</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="container-shell cta-inner">
+        <div>
+          <h2 id="cta-title" class="cta-title">Dale una segunda vida a tu estilo</h2>
+          <p class="cta-text">Prendas únicas, precios justos y envío incluido al llevar 2 o más.</p>
+        </div>
+        <Button href="/catalogo/" variant="primary">Explorar catálogo</Button>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-20) 0 var(--space-16);
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 40%, var(--color-bg)) 0%, var(--color-bg) 100%);
+  }
+  .hero-bg { position: absolute; inset: 0; pointer-events: none; }
+  .hero-wave {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.35;
+  }
+  .hero-wave--blue {
+    width: 520px; height: 520px; right: -80px; top: -120px;
+    background: radial-gradient(circle at 30% 30%, var(--color-accent), transparent 68%);
+  }
+  .hero-wave--gold {
+    width: 420px; height: 420px; right: 120px; bottom: -140px;
+    background: radial-gradient(circle at 30% 30%, var(--color-primary), transparent 70%);
+  }
+  .hero-inner { position: relative; max-width: 760px; }
+  .eyebrow {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-4);
+  }
+  .hero-title {
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+    line-height: 1.05;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-6);
+  }
+  .hero-title-main { display: block; color: var(--color-text); }
+  .hero-title-accent { display: block; color: var(--color-accent); }
+  .hero-subtitle {
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+    max-width: 560px;
+    line-height: var(--leading-relaxed);
+    margin-bottom: var(--space-8);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .hero-note { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  .benefits { padding: var(--space-10) 0; border-bottom: 1px solid var(--color-border); }
+  .benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
+  .benefit { padding: var(--space-2); }
+  .benefit-icon { color: var(--color-accent); margin-bottom: var(--space-4); }
+  .benefit-title { font-size: var(--text-base); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-2); color: var(--color-text); }
+  .benefit-text { font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--leading-relaxed); }
+
+  .section { padding: var(--space-16) 0; }
+  .section--soft { background: color-mix(in srgb, var(--color-surface) 45%, var(--color-bg)); border-block: 1px solid var(--color-border); }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-6); margin-bottom: var(--space-8); flex-wrap: wrap; }
+  .section-title { font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: var(--font-weight-bold); line-height: var(--leading-tight); color: var(--color-text); }
+  .section-link { color: var(--color-accent); font-size: var(--text-sm); font-weight: var(--font-weight-semibold); text-decoration: none; }
+  .section-link:hover { text-decoration: underline; }
+
+  .products-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); }
+  .collections-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+  .collection-card {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-2);
+    min-height: 160px; padding: var(--space-5);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    transition: transform var(--duration-base) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+  }
+  .collection-card:hover { transform: translateY(-3px); border-color: var(--color-accent); box-shadow: var(--shadow-sm); }
+  .collection-name { font-size: var(--text-lg); font-weight: var(--font-weight-semibold); color: var(--color-text); }
+  .collection-cta { font-size: var(--text-sm); color: var(--color-accent); }
+
+  .cta-band { padding: var(--space-16) 0; }
+  .cta-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-8);
+    padding: var(--space-10); background: var(--color-surface); border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+  .cta-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: var(--font-weight-bold); color: var(--color-text); margin-bottom: var(--space-2); }
+  .cta-text { color: var(--color-text-muted); font-size: var(--text-base); }
+
+  @media (max-width: 1024px) {
+    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .collections-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .hero { padding: var(--space-12) 0 var(--space-10); }
+    .products-grid { grid-template-columns: 1fr; }
+    .benefits-grid { grid-template-columns: 1fr; gap: var(--space-5); }
+    .collections-grid { grid-template-columns: 1fr 1fr; }
+    .cta-inner { flex-direction: column; align-items: flex-start; padding: var(--space-6); }
+  }
+  @media (max-width: 420px) {
+    .collections-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/** Toggle de tema claro/oscuro. Persiste en localStorage (sivar-theme). */
+---
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label="Cambiar a modo claro"
+  aria-pressed="false"
+  title="Cambiar tema"
+>
+  <svg class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M12 2.5v2.2M12 19.3v2.2M4.22 4.22l1.55 1.55M18.23 18.23l1.55 1.55M2.5 12h2.2M19.3 12h2.2M4.22 19.78l1.55-1.55M18.23 5.77l1.55-1.55" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>
+  <svg class="icon icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M14.5 2.5a8.5 8.5 0 1 0 7 13.2A7 7 0 0 1 14.5 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<script>
+  const key = "sivar-theme";
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+
+  function current(): "dark" | "light" {
+    return root.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  function apply(theme: "dark" | "light") {
+    root.dataset.theme = theme;
+    localStorage.setItem(key, theme);
+    if (btn) {
+      const toLight = theme === "dark";
+      btn.setAttribute("aria-label", toLight ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+      btn.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+      btn.dataset.mode = theme;
+    }
+  }
+
+  apply(current());
+  btn?.addEventListener("click", () => apply(current() === "dark" ? "light" : "dark"));
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    border: 1px solid transparent;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  }
+  .theme-toggle:hover {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+  .icon-moon { display: none; }
+  .theme-toggle[data-mode="light"] .icon-sun { display: none; }
+  .theme-toggle[data-mode="light"] .icon-moon { display: inline; }
+</style>

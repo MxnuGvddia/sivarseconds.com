@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+<BaseLayout title="Colecciones | SIVAR Seconds">
+  <Header />
+  <main id="contenido" class="page-main">
+    <div class="container-shell page-wrap">
+      <p class="eyebrow">SIVAR Seconds</p>
+      <h1 class="page-title">Colecciones</h1>
+      
+      <p class="page-text">Explora nuestras prendas por tipo. Cada colección reúne piezas seleccionadas en excelente estado.</p>
+      <ul class="page-list">
+        <li><a href="/catalogo/?categoria=chaquetas" style="color:var(--color-accent)">Chaquetas</a></li>
+        <li><a href="/catalogo/?categoria=sudaderas" style="color:var(--color-accent)">Sudaderas</a></li>
+        <li><a href="/catalogo/?categoria=sueteres" style="color:var(--color-accent)">Suéteres</a></li>
+        <li><a href="/catalogo/?categoria=camisetas" style="color:var(--color-accent)">Camisetas</a></li>
+        <li><a href="/catalogo/?categoria=pantalones" style="color:var(--color-accent)">Pantalones</a></li>
+      </ul>
+      <p class="page-text">Pronto agregaremos más colecciones y nuevos ingresos.</p>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-main { padding: var(--space-12) 0 var(--space-16); }
+  .page-wrap { max-width: 980px; }
+  .eyebrow { font-size: var(--text-sm); font-weight: var(--font-weight-semibold); color: var(--color-accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-3); }
+  .page-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: var(--font-weight-bold); color: var(--color-text); margin-bottom: var(--space-6); line-height: var(--leading-tight); }
+  .page-text { color: var(--color-text-muted); font-size: var(--text-base); line-height: var(--leading-relaxed); margin-bottom: var(--space-4); max-width: 70ch; }
+  .page-list { color: var(--color-text-muted); line-height: var(--leading-relaxed); padding-left: 1.25rem; list-style: disc; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .table-wrap { overflow-x: auto; margin: var(--space-6) 0; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  th, td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+  th { color: var(--color-text); font-weight: var(--font-weight-semibold); background: var(--color-surface); }
+  td { color: var(--color-text-muted); }
+  .note { padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-relaxed); margin: var(--space-4) 0; }
+</style>

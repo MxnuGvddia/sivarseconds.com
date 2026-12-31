@@ -1,0 +1,122 @@
+/*
+  SIVAR Seconds - Design tokens
+  Fuente única de verdad para colores, tipografía, espaciado y motion.
+  No usar valores hexadecimales fuera de este archivo.
+*/
+
+:root {
+  /* Modo oscuro (predeterminado) - gris oscuro vintage (neutro, sin tono amarillento) */
+  --color-bg: #2A2C2F;
+  --color-bg-end: #141516;
+  --color-surface: #242628;
+  --color-surface-2: #2D3033;
+  --color-border: #3A3E42;
+  --color-text: #F2F2F0;
+  --color-text-muted: #A7A9AC;
+  --color-accent: #168BCB;
+  --color-primary: #E5AD22;
+  --color-on-accent: #1A1C1E;
+  --color-on-primary: #1A1C1E;
+  --color-overlay: rgba(26, 28, 30, 0.76);
+  --color-focus: #168BCB;
+  --color-glow-a: rgba(22, 139, 203, 0.18);
+  --color-glow-b: rgba(120, 130, 140, 0.12);
+
+  /* Tipografía */
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Escala tipográfica (px) */
+  --text-xs: 0.75rem;   /* 12 */
+  --text-sm: 0.875rem;  /* 14 */
+  --text-base: 1rem;    /* 16 */
+  --text-lg: 1.25rem;   /* 20 */
+  --text-xl: 2rem;      /* 32 */
+  --text-2xl: 3.5rem;   /* 56 */
+
+  --leading-tight: 1.1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  /* Espaciado (base 4px) */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+  --space-20: 5rem;    /* 80 */
+
+  /* Radios */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.24);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.32);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-enter: 300ms;
+  --duration-slow: 400ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height: 72px;
+}
+
+:root[data-theme="light"] {
+  --color-bg: #ECEEF1;
+  --color-bg-end: #D9DDE2;
+  --color-surface: #DDE1E6;
+  --color-surface-2: #F3F4F6;
+  --color-border: #B8BFC8;
+  --color-text: #374151;
+  --color-text-muted: #4B5563;
+  --color-accent: #1E73B8;
+  --color-primary: #D4A93A;
+  --color-on-accent: #FFFFFF;
+  --color-on-primary: #07131D;
+  --color-overlay: rgba(55, 65, 81, 0.5);
+  --color-focus: #1E73B8;
+  --color-glow-a: rgba(30, 115, 184, 0.10);
+  --color-glow-b: rgba(255, 255, 255, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.14);
+}
+
+/* Fuentes locales (colocar archivos woff2 en /public/fonts/) */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
