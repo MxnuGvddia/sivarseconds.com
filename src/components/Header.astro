@@ -12,7 +12,8 @@ const current = Astro.url.pathname;
 <header class="site-header">
   <div class="container-shell header-inner">
     <a class="brand" href="/" aria-label="SIVAR Seconds inicio">
-      <img class="brand-logo" src="/img/logo-sivar-seconds.png" alt="SIVAR Seconds" width="180" height="64" />
+      <img class="brand-logo logo-light" src="/img/logo-sivar-seconds.png" alt="SIVAR Seconds" width="180" height="64" />
+      <img class="brand-logo logo-dark" src="/img/logo-sivar-seconds-dark.png" alt="SIVAR Seconds" width="180" height="64" />
     </a>
 
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-menu-toggle>
@@ -109,6 +110,9 @@ const current = Astro.url.pathname;
     width: auto;
     object-fit: contain;
   }
+  .logo-dark { display: none; }
+  :global([data-theme="dark"]) .logo-light { display: none; }
+  :global([data-theme="dark"]) .logo-dark { display: block; }
 
   .main-nav { margin-left: auto; margin-right: var(--space-4); }
   .nav-list { display: flex; align-items: center; gap: var(--space-5); list-style: none; }
