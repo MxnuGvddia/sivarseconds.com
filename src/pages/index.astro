@@ -27,6 +27,132 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         </div>
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
+      <!-- Efecto matter interactivo en background -->
+      <canvas id="matterCanvas" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas>
+
+      <script>
+        // Inicializar efecto matter interactivo
+        const canvas = document.getElementById('matterCanvas');
+        const ctx = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reducedMotion) {
+          canvas.style.display = 'none';
+        } else {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+
+          const particles = [];
+          const particleCount = 80;
+          const connectionDistance = 150;
+
+          // Colores SIVAR para las partículas
+          const gradOro = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradOro.addColorStop(0, '#DEAB23');
+          gradOro.addColorStop(1, '#F5C541');
+
+          const gradAzulClaro = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradAzulClaro.addColorStop(0, '#408CC3');
+          gradAzulClaro.addColorStop(1, '#1A5A9E');
+
+          const gradAzulOscuro = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradAzulOscuro.addColorStop(0, '#2C5F8A');
+          gradAzulOscuro.addColorStop(1, '#163E67');
+
+          const gradRosaPolarizado = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradRosaPolarizado.addColorStop(0, '#A855C7');
+          gradRosaPolarizado.addColorStop(1, '#6B46C1');
+
+          const gradientColors = [gradOro, gradAzulClaro, gradAzulOscuro, gradRosaPolarizado];
+
+          // Crear partículas
+          for (let i = 0; i < particleCount; i++) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              vx: (Math.random() - 0.5) * 0.5,
+              vy: (Math.random() - 0.5) * 0.5,
+              hue: i % 4,
+              radius: Math.random() * 2 + 1
+            });
+          }
+
+          function connectParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Dibujar conexiones entre partículas cercanas
+            ctx.strokeStyle = '#DEAB23';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.4;
+
+            for (let i = 0; i < particles.length; i++) {
+              for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < connectionDistance) {
+                  ctx.beginPath();
+                  ctx.moveTo(particles[i].x, particles[i].y);
+                  ctx.lineTo(particles[j].x, particles[j].y);
+                  ctx.strokeStyle = gradientColors[particles[i].hue];
+                  ctx.lineWidth = 1;
+                  ctx.globalAlpha = 0.3 * (1 - distance / connectionDistance);
+                  ctx.stroke();
+                }
+              }
+            }
+
+            // Dibujar partículas
+            ctx.fillStyle = '#DEAB23';
+            ctx.globalAlpha = 0.6;
+
+            particles.forEach(p => {
+              ctx.beginPath();
+              const ctx2 = ctx;
+              const hueIndex = p.hue;
+              ctx2.fillStyle = gradientColors[hueIndex];
+              ctx2.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              ctx2.fill();
+            });
+
+            // Actualizar posiciones de partículas
+            particles.forEach(p => {
+              p.x += p.vx;
+              p.y += p.vy;
+
+              // Rebotes en los bordes
+              if (p.x < 0 || p.x > canvas.width) p.vx = -p.vx;
+              if (p.y < 0 || p.y > canvas.height) p.vy = -p.vy;
+            });
+          }
+
+          // Interacción con el mouse
+          let mouseX = 0;
+          let mouseY = 0;
+
+          canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+          });
+
+          // Anima el bucle
+          function animate() {
+            connectParticles();
+            requestAnimationFrame(animate);
+          }
+
+          animate();
+
+          // Redimensionar canvas al cambiar el tamaño de la ventana
+          window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+          });
+        }
+      </script>
+
       <div class="waves" aria-hidden="true">
         <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
           <defs>
