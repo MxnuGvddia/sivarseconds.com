@@ -36,12 +36,12 @@ const current = Astro.url.pathname;
     </nav>
 
     <div class="header-actions">
-      <a class="icon-btn" href="/catalogo/?focus=buscar" aria-label="Buscar en catálogo">
+      <button class="icon-btn" type="button" aria-label="Buscar productos" aria-expanded="false" aria-controls="site-search" data-search-toggle>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
           <path d="m16.5 16.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-      </a>
+      </button>
       <a class="icon-btn" href="/carrito/" aria-label="Ver carrito">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M3 5h2l1.2 9h10.6l1.7-6.5H7.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,6 +51,21 @@ const current = Astro.url.pathname;
       </a>
       <ThemeToggle />
     </div>
+  </div>
+  <div class="site-search" id="site-search" data-search-bar hidden>
+    <form class="container-shell search-form" role="search" action="/catalogo/" method="get" data-search-form>
+      <label class="sr-only" for="site-search-input">Buscar producto</label>
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+        <path d="m16.5 16.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <input class="search-input" id="site-search-input" name="q" type="search" placeholder="Buscar por nombre de producto..." autocomplete="off" data-search-input />
+      <button class="search-close" type="button" aria-label="Cerrar búsqueda" data-search-close>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </form>
   </div>
 </header>
 
@@ -62,6 +77,61 @@ const current = Astro.url.pathname;
     toggle.setAttribute("aria-expanded", String(!open));
     nav?.classList.toggle("is-open", !open);
   });
+
+  // Buscador
+  const searchToggle = document.querySelector<HTMLButtonElement>("[data-search-toggle]");
+  const searchBar = document.querySelector<HTMLElement>("[data-search-bar]");
+  const searchInput = document.querySelector<HTMLInputElement>("[data-search-input]");
+  const searchClose = document.querySelector<HTMLButtonElement>("[data-search-close]");
+  const searchForm = document.querySelector<HTMLFormElement>("[data-search-form]");
+
+  function openSearch() {
+    if (!searchBar) return;
+    searchBar.hidden = false;
+    searchBar.classList.add("is-open");
+    searchToggle?.setAttribute("aria-expanded", "true");
+    searchInput?.focus();
+  }
+  function closeSearch() {
+    if (!searchBar) return;
+    searchBar.hidden = true;
+    searchBar.classList.remove("is-open");
+    searchToggle?.setAttribute("aria-expanded", "false");
+  }
+  searchToggle?.addEventListener("click", () => {
+    if (searchBar?.hidden) openSearch(); else closeSearch();
+  });
+  searchClose?.addEventListener("click", closeSearch);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !searchBar?.hidden) { closeSearch(); searchToggle?.focus(); }
+  });
+
+  // Si ya estamos en catálogo, filtrar en vivo sin recargar
+  const onCatalog = window.location.pathname.startsWith("/catalogo");
+  searchForm?.addEventListener("submit", (e) => {
+    if (!onCatalog) return; // deja navegar normal a /catalogo/?q=
+    e.preventDefault();
+    const q = searchInput?.value.trim() || "";
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set("q", q); else url.searchParams.delete("q");
+    window.history.replaceState({}, "", url);
+    window.dispatchEvent(new CustomEvent("catalog:search", { detail: { q } }));
+  });
+  searchInput?.addEventListener("input", () => {
+    if (!onCatalog) return;
+    const q = searchInput.value.trim();
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set("q", q); else url.searchParams.delete("q");
+    window.history.replaceState({}, "", url);
+    window.dispatchEvent(new CustomEvent("catalog:search", { detail: { q } }));
+  });
+
+  // Prellenar si viene ?q= o focus=buscar
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get("q");
+  if (q && searchInput) searchInput.value = q;
+  if (params.get("focus") === "buscar" || (q && onCatalog)) openSearch();
+
   // contador de carrito desde localStorage
   function syncCartCount() {
     try {
@@ -137,6 +207,9 @@ const current = Astro.url.pathname;
     color: var(--color-text);
     position: relative;
     transition: background-color var(--duration-fast) var(--ease-out);
+    background: transparent;
+    border: none;
+    cursor: pointer;
   }
   .icon-btn:hover { background: var(--color-surface); }
   .cart-count {
@@ -157,7 +230,45 @@ const current = Astro.url.pathname;
   }
   .cart-count.has-items { display: block; }
 
-  .menu-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-md); color: var(--color-text); margin-left: auto; }
+  .site-search {
+    border-top: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 96%, transparent);
+    padding-block: var(--space-3);
+  }
+  .site-search[hidden] { display: none !important; }
+  .search-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .search-icon { color: var(--color-text-muted); flex-shrink: 0; }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: transparent;
+    border: none;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--color-text-muted); }
+  .search-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .search-close:hover { background: var(--color-surface); color: var(--color-text); }
+
+  .menu-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: var(--radius-md); color: var(--color-text); margin-left: auto; background: transparent; border: none; cursor: pointer; }
   .menu-toggle:hover { background: var(--color-surface); }
 
   @media (max-width: 768px) {
@@ -179,4 +290,3 @@ const current = Astro.url.pathname;
     .header-actions { margin-left: 0; }
   }
 </style>
-

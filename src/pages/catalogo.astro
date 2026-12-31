@@ -57,19 +57,25 @@ const tallas = [...new Set(products.map((p) => p.talla))];
         <section aria-label="Productos">
           <div class="catalog-toolbar">
             <p class="results-count" id="results-count">{products.length} prendas</p>
-            <label class="sort-label">
-              <span>Ordenar por</span>
-              <select id="sort-select" class="sort-select">
-                <option value="recientes">Más recientes</option>
-                <option value="precio-asc">Precio: menor a mayor</option>
-                <option value="precio-desc">Precio: mayor a menor</option>
-              </select>
-            </label>
+            <div class="toolbar-right">
+              <label class="search-label" for="catalog-search">
+                <span class="sr-only">Buscar por nombre</span>
+                <input id="catalog-search" class="catalog-search" type="search" placeholder="Buscar producto..." autocomplete="off" />
+              </label>
+              <label class="sort-label">
+                <span>Ordenar por</span>
+                <select id="sort-select" class="sort-select">
+                  <option value="recientes">Más recientes</option>
+                  <option value="precio-asc">Precio: menor a mayor</option>
+                  <option value="precio-desc">Precio: mayor a menor</option>
+                </select>
+              </label>
+            </div>
           </div>
 
           <div class="products-grid" id="products-grid">
             {products.map((p) => (
-              <div class="product-item" data-categoria={p.categoria.toLowerCase()} data-talla={p.talla.toLowerCase()} data-estado={p.estado} data-precio={p.precio} data-slug={p.slug}>
+              <div class="product-item" data-categoria={p.categoria.toLowerCase()} data-talla={p.talla.toLowerCase()} data-estado={p.estado} data-precio={p.precio} data-slug={p.slug} data-nombre={p.nombre.toLowerCase()}>
                 <ProductCard
                   nombre={p.nombre}
                   precio={p.precio}
@@ -98,6 +104,8 @@ const tallas = [...new Set(products.map((p) => p.talla))];
   const empty = document.getElementById("empty-state")!;
   const sortSelect = document.getElementById("sort-select") as HTMLSelectElement;
   const clearBtn = document.getElementById("clear-filters")!;
+  const searchInput = document.getElementById("catalog-search") as HTMLInputElement | null;
+  let searchQuery = "";
 
   function getChecked(name: string): string[] {
     return Array.from(document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)).map(i => i.value);
@@ -109,6 +117,9 @@ const tallas = [...new Set(products.map((p) => p.talla))];
       const values = params.getAll(name).flatMap(v => v.split(",")).map(v => v.toLowerCase().trim()).filter(Boolean);
       document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach(i => { i.checked = values.includes(i.value.toLowerCase()); });
     }
+    const q = (params.get("q") || "").trim();
+    searchQuery = q.toLowerCase();
+    if (searchInput) searchInput.value = q;
   }
 
   function syncUrl() {
@@ -116,6 +127,7 @@ const tallas = [...new Set(products.map((p) => p.talla))];
     for (const name of ["categoria", "talla", "estado"]) {
       getChecked(name).forEach(v => params.append(name, v));
     }
+    if (searchQuery) params.set("q", searchQuery);
     const qs = params.toString();
     const url = window.location.pathname + (qs ? "?" + qs : "");
     window.history.replaceState({}, "", url);
@@ -132,7 +144,9 @@ const tallas = [...new Set(products.map((p) => p.talla))];
       const okCat = cats.length === 0 || cats.includes(item.dataset.categoria || "");
       const okTalla = tallas.length === 0 || tallas.includes(item.dataset.talla || "");
       const okEstado = estados.length === 0 || estados.includes(item.dataset.estado || "");
-      const show = okCat && okTalla && okEstado;
+      const nombre = (item.dataset.nombre || "").toLowerCase();
+      const okQ = !searchQuery || nombre.includes(searchQuery);
+      const show = okCat && okTalla && okEstado && okQ;
       item.hidden = !show;
       if (show) visible.push(item);
     });
@@ -153,8 +167,17 @@ const tallas = [...new Set(products.map((p) => p.talla))];
 
   document.querySelectorAll<HTMLInputElement>(".filters input").forEach(i => i.addEventListener("change", apply));
   sortSelect.addEventListener("change", apply);
+  searchInput?.addEventListener("input", () => { searchQuery = searchInput.value.trim().toLowerCase(); apply(); });
+  window.addEventListener("catalog:search", (e: Event) => {
+    const q = (((e as CustomEvent).detail?.q) || "").toString().trim();
+    searchQuery = q.toLowerCase();
+    if (searchInput) searchInput.value = q;
+    apply();
+  });
   clearBtn.addEventListener("click", () => {
     document.querySelectorAll<HTMLInputElement>(".filters input").forEach(i => i.checked = false);
+    searchQuery = "";
+    if (searchInput) searchInput.value = "";
     apply();
   });
 
@@ -178,6 +201,9 @@ const tallas = [...new Set(products.map((p) => p.talla))];
   .filter-option input { accent-color: var(--color-accent); width: 16px; height: 16px; }
   .clear-filters { font-size: var(--text-sm); color: var(--color-accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
   .catalog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); flex-wrap: wrap; }
+  .toolbar-right { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .catalog-search { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.55rem 0.85rem; font: inherit; font-size: var(--text-sm); min-width: 220px; }
+  .catalog-search::placeholder { color: var(--color-text-muted); }
   .results-count { font-size: var(--text-sm); color: var(--color-text-muted); }
   .sort-label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
   .sort-select { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0.5rem 0.75rem; font: inherit; font-size: var(--text-sm); }
