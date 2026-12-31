@@ -27,11 +27,11 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         </div>
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
-      <!-- Efecto matter interactivo en background -->
+      <!-- Efecto matter interactivo tipo fluido agua -->
       <canvas id="matterCanvas" aria-hidden="true" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas>
 
       <script>
-        // Inicializar efecto matter interactivo fluido
+        // Inicializar efecto matter interactivo fluido (simulación de agua)
         const canvas = document.getElementById('matterCanvas');
         const ctx = canvas.getContext('2d');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,12 +42,13 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
           canvas.width = canvas.offsetWidth;
           canvas.height = canvas.offsetHeight;
 
-          const particles = [];
+          // Configuración de fluido agua
           const particleCount = 80;
-          const baseConnectionDistance = 150;
-          const mouseRepulsionRadius = 120;
+          const damping = 0.98; // Amortiguación para efecto viscoso
+          const mouseInfluenceRadius = 150; // Radio de influencia del cursor
+          const mouseForce = 0.8; // Fuerza del cursor
 
-          // Colores SIVAR para las partículas - gradientes fluidificados
+          // Colores SIVAR para el fluido - gradientes armoniosos
           const gradOro = ctx.createLinearGradient(0, 0, 0, canvas.height);
           gradOro.addColorStop(0, '#DEAB23');
           gradOro.addColorStop(1, '#F5C541');
@@ -64,69 +65,99 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
           gradRosaPolarizado.addColorStop(0, '#A855C7');
           gradRosaPolarizado.addColorStop(1, '#6B46C1');
 
-          const gradientColors = [gradOro, gradAzulClaro, gradAzulOscuro, gradRosaPolarizado];
+          // Estado del mouse para efecto agua
+          let mouseX = canvas.width / 2;
+          let mouseY = canvas.height / 2;
+          let mouseAngle = 0;
+          let mouseSpeed = 0;
 
-          // Configuración de fluidez
-          const smoothness = 0.85; // Factor de suavizado para movimiento más orgánico
-          const angleVariance = Math.PI / 8; // Variación de dirección para movimiento más natural
-
-          // Crear partículas con propiedades fluidas
+          // Crear partículas con comportamiento de fluido
+          const particles = [];
           for (let i = 0; i < particleCount; i++) {
-            // Distribución más orgánica - más partículas en áreas centrales
-            const radiusFromCenter = Math.random() * 0.6;
-            const angle = Math.random() * Math.PI * 2;
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
+            // Distribución inicial más densa en centro, más ligera en bordes
+            const radius = Math.random();
+            const angle = (i / particleCount) * Math.PI * 2;
+            const distanceFromCenter = Math.random() * 0.7;
+            const x = canvas.width / 2 + (Math.cos(angle) * distanceFromCenter * canvas.width * 0.4);
+            const y = canvas.height / 2 + (Math.sin(angle) * distanceFromCenter * canvas.height * 0.4);
+
+            // Velocidad base para flujo continuo
+            const baseAngle = (i / particleCount) * Math.PI * 2;
+            const baseSpeed = 0.8 + Math.random() * 0.5;
 
             particles.push({
-              x: centerX + (Math.random() * canvas.width * 0.3),
-              y: centerY + (Math.random() * canvas.height * 0.3),
-              vx: (Math.random() - 0.5) * 0.3,
-              vy: (Math.random() - 0.5) * 0.3,
+              x: x,
+              y: y,
+              vx: Math.cos(baseAngle) * baseSpeed,
+              vy: Math.sin(baseAngle) * baseSpeed,
               hue: i % 4,
               radius: Math.random() * 2 + 0.5,
-              mass: Math.random() * 0.5 + 0.5,
-              friction: 0.99,
+              age: Math.random() * 100,
               targetHue: i % 4,
-              drift: Math.random() * 0.01 - 0.005
+              // Propiedades de fluido
+              density: 1 + Math.random() * 0.5,
+              restitution: 0.3 + Math.random() * 0.4
+            });
+          }
+
+          // Gradientes para fondo tipo agua
+          function createWaterGradient() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxDist = Math.max(canvas.width, canvas.height) / 2;
+
+            const grad = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, maxDist);
+            grad.addColorStop(0, 'rgba(26, 90, 158, 0.15)'); // gradAzulClaro oscuro
+            grad.addColorStop(0.3, 'rgba(44, 95, 138, 0.1)'); // gradAzulOscuro
+            grad.addColorStop(0.6, 'rgba(72, 140, 195, 0.08)'); // #408CC3 light
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
+            return grad;
+          }
+
+          // Efecto de corrientes sutiles
+          function applySubtleCurrent(particles) {
+            const time = Date.now() * 0.001;
+
+            particles.forEach(p => {
+              // Corriente circular suave alrededor del centro
+              const distFromCenter = Math.sqrt(p.x ** 2 + p.y ** 2);
+              const currentAngle = Math.atan2(p.y, p.x) + time * 0.1;
+              const currentForce = 0.1 * Math.sin(time + p.age * 0.5) * (1 - distFromCenter / (canvas.width / 2));
+
+              p.vx += Math.cos(currentAngle) * currentForce * 0.05;
+              p.vy += Math.sin(currentAngle) * currentForce * 0.05;
             });
           }
 
           function connectParticles() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Efecto de gradiente difuminado detrás de las conexiones
-            const gradientCenter = ctx.createRadialGradient(
-              canvas.width / 2, canvas.height / 2, 0,
-              canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
-            );
-            gradientCenter.addColorStop(0, 'rgba(64, 140, 195, 0.03)');
-            gradientCenter.addColorStop(0.5, 'rgba(222, 171, 35, 0.02)');
-            gradientCenter.addColorStop(1, 'rgba(0, 0, 0, 0.1)');
-            ctx.fillStyle = gradientCenter;
+            // Fondo渐变 tipo agua
+            ctx.fillStyle = createWaterGradient();
             ctx.fill();
 
-            // Dibujar conexiones entre partículas cercanas con efecto fluidificado
+            // Dibujar conexiones tipo corriente de agua
             for (let i = 0; i < particles.length; i++) {
               for (let j = i + 1; j < particles.length; j++) {
                 const dx = particles[i].x - particles[j].x;
                 const dy = particles[i].y - particles[j].y;
                 const distance = Math.sqrt(dx * dx + dy * dy);
-                const normalizedDist = distance / baseConnectionDistance;
 
-                // Solo conectar partículas dentro de la distancia, con intensidad decreciente
-                if (distance < baseConnectionDistance) {
-                  // Calalpha basado en distancia para efecto más sutil
-                  const alpha = 0.2 * Math.pow(1 - normalizedDist, 2);
-                  const width = 0.5 * Math.pow(1 - normalizedDist, 0.5);
+                // Conexiones más densas cerca del centro, más separadas en bordes
+                const maxDist = Math.hypot(canvas.width, canvas.height) * 0.4;
+                if (distance < maxDist && distance > 20) {
+                  const intensity = Math.max(0, 1 - distance / maxDist);
+                  const alpha = 0.15 * intensity;
+                  const width = 0.3 + 0.5 * intensity;
+
+                  // Color basado en la distancia del centro para efecto degradado
+                  const distFromCenter = Math.hypot(particles[i].x - canvas.width / 2, particles[i].y - canvas.height / 2);
+                  const hueIndex = Math.round((1 - distFromCenter / maxDist) * 3);
 
                   ctx.beginPath();
                   ctx.moveTo(particles[i].x, particles[i].y);
                   ctx.lineTo(particles[j].x, particles[j].y);
-
-                  // Color basado en el hue de la partículas promedio
-                  const avgHue = (particles[i].hue + particles[j].hue) / 2;
-                  ctx.strokeStyle = gradientColors[Math.round(avgHue)];
+                  ctx.strokeStyle = gradientColors[hueIndex];
                   ctx.lineWidth = width;
                   ctx.globalAlpha = alpha;
                   ctx.stroke();
@@ -134,109 +165,121 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
               }
             }
 
-            // Dibujar partículas con efecto de halo y gradiente
+            // Dibujar partículas con efecto de pintura acuarela fluida
             particles.forEach(p => {
               const hueIndex = p.hue;
               const gradient = gradientColors[hueIndex];
 
-              // Crear brillo suave alrededor de cada partícula
-              const glowX = p.x - p.radius * 1.5;
-              const glowY = p.y - p.radius * 1.5;
-              const glowWidth = p.radius * 3;
-              const glowHeight = p.radius * 3;
+              // Efecto de estela/ripple detrás de cada partícula
+              const trailLength = 3 + p.radius * 2;
+              for (let k = 1; k <= 3; k++) {
+                const trailAlpha = 0.1 * (1 - k / 3);
+                const trailWidth = p.radius * (1 - k * 0.2);
 
-              // Gradient para el brillo de la partícula
-              const particleGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2);
+                ctx.globalAlpha = trailAlpha;
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = trailWidth;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius + k, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+
+              // Partícula principal con efecto brillante
+              ctx.fillStyle = gradient;
+              ctx.globalAlpha = 0.6 + Math.sin(Date.now() / 300 + p.age) * 0.1;
+              
+              // Crear gradient radial para la partícula
+              const particleGrad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 1.5);
               particleGrad.addColorStop(0, gradient);
-              particleGrad.addColorStop(0.7, gradient);
+              particleGrad.addColorStop(0.6, gradient);
               particleGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
               ctx.fillStyle = particleGrad;
-              ctx.globalAlpha = 0.5 + Math.sin(Date.now() / 200 + p.id * 0.5) * 0.1;
               ctx.beginPath();
               ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
               ctx.fill();
 
-              // Etiqueta sutil de color en el centro
-              ctx.globalAlpha = 0.8;
-              ctx.fillStyle = gradient;
+              // Punto brillante en el centro
+              ctx.globalAlpha = 0.9;
+              ctx.fillStyle = '#FFFFFF';
               ctx.beginPath();
-              ctx.arc(p.x, p.y, p.radius * 0.3, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, p.radius * 0.2, 0, Math.PI * 2);
               ctx.fill();
             });
 
-            // Aplicar fuerzas de repulsión del mouse
+            // Aplicar influencia del cursor (efecto remolino de agua)
             particles.forEach(p => {
               const dx = p.x - mouseX;
               const dy = p.y - mouseY;
               const distanceFromMouse = Math.sqrt(dx * dx + dy * dy);
 
-              if (distanceFromMouse < mouseRepulsionRadius && distanceFromMouse > 0) {
-                // Fuerza de repulsión proporcional a la distancia inversa
-                const force = (mouseRepulsionRadius - distanceFromMouse) / mouseRepulsionRadius * 2;
-                const angle = Math.atan2(dy, dx);
+              if (distanceFromMouse < mouseInfluenceRadius && distanceFromMouse > 20) {
+                // Efecto remolino - las partículas giran alrededor del cursor
+                const angleToMouse = Math.atan2(dy, dx);
+                const angularVelocity = (mouseForce * (1 - distanceFromMouse / mouseInfluenceRadius)) / distanceFromMouse;
 
-                p.vx -= Math.cos(angle) * force * 0.3;
-                p.vy -= Math.sin(angle) * force * 0.3;
+                // Componente de repulsión suave
+                const repulsionX = Math.cos(angleToMouse) * (mouseInfluenceRadius - distanceFromMouse) * 0.01;
+                const repulsionY = Math.sin(angleToMouse) * (mouseInfluenceRadius - distanceFromMouse) * 0.01;
+
+                // Añadir velocidad tangencial para efecto remolino
+                const tangentialX = -Math.sin(angleToMouse) * angularVelocity * 2;
+                const tangentialY = Math.cos(angleToMouse) * angularVelocity * 2;
+
+                p.vx += (repulsionX + tangentialX) * 0.1;
+                p.vy += (repulsionY + tangentialY) * 0.1;
               }
             });
 
-            // Actualizar posiciones con física fluida
+            // Aplicar corrientes sutiles
+            applySubtleCurrent(particles);
+
+            // Actualizar posiciones con física de fluido viscoso
             particles.forEach(p => {
-              // Aplicar fricción para desaceleración suave
-              p.vx *= p.friction;
-              p.vy *= p.friction;
+              // Aplicar fricción viscoso
+              p.vx *= damping;
+              p.vy *= damping;
 
-              // Añadir un poco de drift aleatorio para movimiento orgánico
-              p.vx += p.drift;
-              p.vy += p.drift;
+              // Actualizar posición
+              p.x += p.vx;
+              p.y += p.vy;
 
-              // Actualizar posición con suavizado
-              p.x += p.vx * smoothness;
-              p.y += p.vy * smoothness;
-
-              // Efecto de rebote elástico en los bordes (más suave)
-              const padding = 50;
+              // Efecto de rebote suave con pérdida de energía
+              const padding = 30;
               if (p.x < padding) {
                 p.x = padding;
-                p.vx = Math.abs(p.vx) * 0.5;
+                p.vx = -p.vx * 0.3;
               }
               if (p.x > canvas.width - padding) {
                 p.x = canvas.width - padding;
-                p.vx = -Math.abs(p.vx) * 0.5;
+                p.vx = -p.vx * 0.3;
               }
               if (p.y < padding) {
                 p.y = padding;
-                p.vy = Math.abs(p.vy) * 0.5;
+                p.vy = -p.vy * 0.3;
               }
               if (p.y > canvas.height - padding) {
                 p.y = canvas.height - padding;
-                p.vy = -Math.abs(p.vy) * 0.5;
+                p.vy = -p.vy * 0.3;
               }
+
+              // Envejecimiento suave para efecto dinámico
+              p.age = (p.age + 1) % 200;
             });
           }
 
-          // Interacción con el mouse - tracking suave
-          let mouseX = canvas.width / 2;
-          let mouseY = canvas.height / 2;
-          let mouseTargetX = mouseX;
-          let mouseTargetY = mouseY;
-
+          // Interacción con el cursor - efecto agua
           canvas.addEventListener('mousemove', (e) => {
             const rect = canvas.getBoundingClientRect();
-            mouseTargetX = e.clientX - rect.left;
-            mouseTargetY = e.clientY - rect.top;
-          });
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
 
-          // Suavizado del mouse para movimiento más fluido
-          function smoothMouse() {
-            mouseX += (mouseTargetX - mouseX) * 0.1;
-            mouseY += (mouseTargetY - mouseY) * 0.1;
-          }
+            // Registrar velocidad del cursor para efecto dinámico
+            mouseSpeed = Math.max(mouseSpeed * 0.9, Math.abs(e.movementX) * 0.01 + Math.abs(e.movementY) * 0.01);
+          });
 
           // Anima el bucle
           function animate() {
-            smoothMouse();
             connectParticles();
             requestAnimationFrame(animate);
           }
@@ -247,16 +290,6 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
           window.addEventListener('resize', () => {
             canvas.width = canvas.offsetWidth;
             canvas.height = canvas.offsetHeight;
-
-            // Reposicionar partículas cuando el canvas se redimensiona
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            particles.forEach((p, i) => {
-              const radiusFromCenter = Math.random() * 0.6;
-              const angle = Math.random() * Math.PI * 2;
-              p.x = centerX + (Math.random() * canvas.width * 0.3);
-              p.y = centerY + (Math.random() * canvas.height * 0.3);
-            });
           });
         }
       </script>
