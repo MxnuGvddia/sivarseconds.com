@@ -5,22 +5,36 @@
 */
 
 :root {
-  /* Modo oscuro (predeterminado) - gris oscuro vintage (neutro, sin tono amarillento) */
-  --color-bg: #2A2C2F;
-  --color-bg-end: #141516;
-  --color-surface: #242628;
-  --color-surface-2: #2D3033;
-  --color-border: #3A3E42;
-  --color-text: #F2F2F0;
-  --color-text-muted: #A7A9AC;
-  --color-accent: #168BCB;
-  --color-primary: #E5AD22;
-  --color-on-accent: #1A1C1E;
-  --color-on-primary: #1A1C1E;
-  --color-overlay: rgba(26, 28, 30, 0.76);
-  --color-focus: #168BCB;
-  --color-glow-a: rgba(22, 139, 203, 0.18);
-  --color-glow-b: rgba(120, 130, 140, 0.12);
+  /* Marca */
+  --brand-blue: #408CC3;
+  --brand-yellow: #DEAB23;
+
+  /* Modo oscuro (predeterminado) - paleta oficial */
+  --color-bg: #181818;
+  --color-bg-end: #0E0E0E;
+  --color-surface: #282828;
+  --color-surface-2: #303030;
+  --color-border: #484848;
+  --color-text: #F8F8F8;
+  --color-text-muted: #D0D0D0;
+
+  /* Interfaz */
+  --color-accent: #408CC3;
+  --color-primary: #DEAB23;
+  --color-button: #0050A0;
+  --color-button-hover: #0A63B8;
+  --color-on-accent: #F8F8F8;
+  --color-on-primary: #181818;
+  --color-on-button: #F8F8F8;
+  --color-available: #087D20;
+  --color-on-available: #F8F8F8;
+  --color-sold: #B00018;
+  --color-on-sold: #F8F8F8;
+
+  --color-overlay: rgba(24, 24, 24, 0.78);
+  --color-focus: #408CC3;
+  --color-glow-a: rgba(64, 140, 195, 0.18);
+  --color-glow-b: rgba(222, 171, 35, 0.10);
 
   /* Tipografía */
   --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -60,9 +74,9 @@
   --radius-full: 9999px;
 
   /* Sombras */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.24);
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.32);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.36);
 
   /* Motion */
   --duration-fast: 150ms;
@@ -78,21 +92,29 @@
 }
 
 :root[data-theme="light"] {
-  --color-bg: #ECEEF1;
-  --color-bg-end: #D9DDE2;
-  --color-surface: #DDE1E6;
-  --color-surface-2: #F3F4F6;
-  --color-border: #B8BFC8;
-  --color-text: #374151;
-  --color-text-muted: #4B5563;
-  --color-accent: #1E73B8;
-  --color-primary: #D4A93A;
+  /* Modo claro - mantiene identidad de marca */
+  --color-bg: #F3F4F6;
+  --color-bg-end: #E3E6EA;
+  --color-surface: #EBEDEF;
+  --color-surface-2: #FFFFFF;
+  --color-border: #C9CED6;
+  --color-text: #181818;
+  --color-text-muted: #4A4F57;
+  --color-accent: #2F79AF;
+  --color-primary: #DEAB23;
+  --color-button: #0050A0;
+  --color-button-hover: #0A63B8;
   --color-on-accent: #FFFFFF;
-  --color-on-primary: #07131D;
-  --color-overlay: rgba(55, 65, 81, 0.5);
-  --color-focus: #1E73B8;
-  --color-glow-a: rgba(30, 115, 184, 0.10);
-  --color-glow-b: rgba(255, 255, 255, 0.55);
+  --color-on-primary: #181818;
+  --color-on-button: #F8F8F8;
+  --color-available: #087D20;
+  --color-on-available: #F8F8F8;
+  --color-sold: #B00018;
+  --color-on-sold: #F8F8F8;
+  --color-overlay: rgba(24, 24, 24, 0.45);
+  --color-focus: #2F79AF;
+  --color-glow-a: rgba(64, 140, 195, 0.10);
+  --color-glow-b: rgba(222, 171, 35, 0.08);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.14);

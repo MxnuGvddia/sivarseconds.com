@@ -65,11 +65,11 @@ const Tag = href ? "a" : "button";
     cursor: not-allowed;
   }
   .btn--primary {
-    background: var(--color-primary);
-    color: var(--color-on-primary);
+    background: var(--color-button);
+    color: var(--color-on-button);
   }
   .btn--primary:hover:not([disabled]):not([aria-disabled="true"]) {
-    filter: brightness(1.05);
+    background: var(--color-button-hover);
     box-shadow: var(--shadow-sm);
   }
   .btn--secondary {

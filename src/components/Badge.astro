@@ -23,13 +23,12 @@ const { variant = "neutral", class: className } = Astro.props;
     white-space: nowrap;
   }
   .badge--disponible {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
+    background: var(--color-available);
+    color: var(--color-on-available);
   }
   .badge--vendido {
-    background: transparent;
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
+    background: var(--color-sold);
+    color: var(--color-on-sold);
   }
   .badge--neutral {
     background: var(--color-surface);
