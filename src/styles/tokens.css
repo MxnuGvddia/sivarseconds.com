@@ -36,6 +36,14 @@
   --color-glow-a: rgba(64, 140, 195, 0.18);
   --color-glow-b: rgba(222, 171, 35, 0.10);
 
+  /* Ondas del hero (cintas con degradado) */
+  --wave-blue: #408CC3;
+  --wave-blue-top: #408CC3;
+  --wave-blue-bottom: #0B3A5C;
+  --wave-navy-top: #181818;
+  --wave-navy-bottom: #0E0E0E;
+  --wave-gold: #DEAB23;
+
   /* Tipografía */
   --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-weight-regular: 400;
@@ -115,6 +123,12 @@
   --color-focus: #2F79AF;
   --color-glow-a: rgba(64, 140, 195, 0.10);
   --color-glow-b: rgba(222, 171, 35, 0.08);
+  --wave-blue: #1A88D3;
+  --wave-blue-top: #1A88D3;
+  --wave-blue-bottom: #0050A0;
+  --wave-navy-top: #181818;
+  --wave-navy-bottom: #0E0E0E;
+  --wave-gold: #E2B42B;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.14);

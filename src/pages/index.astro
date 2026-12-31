@@ -27,20 +27,38 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         </div>
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
-      <div class="sivar-waves" aria-hidden="true">
-        <svg viewBox="0 0 1440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path class="wave-blue"
-            d="M-100 65
-               C180 5, 300 5, 520 55
-               S850 105, 1080 55
-               S1370 5, 1540 45
-               S1750 85, 1840 65" />
-          <path class="wave-yellow"
-            d="M-100 78
-               C180 18, 300 18, 520 68
-               S850 118, 1080 68
-               S1370 18, 1540 58
-               S1750 98, 1840 78" />
+      <div class="waves" aria-hidden="true">
+        <svg class="flow" viewBox="0 0 2880 200" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--wave-blue-top)"/>
+              <stop offset="1" stop-color="var(--wave-blue-bottom)"/>
+            </linearGradient>
+            <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--wave-navy-top)"/>
+              <stop offset="1" stop-color="var(--wave-navy-bottom)"/>
+            </linearGradient>
+            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="var(--wave-gold)" stop-opacity="0"/>
+              <stop offset=".35" stop-color="var(--wave-gold)"/>
+              <stop offset=".7" stop-color="var(--wave-gold)"/>
+              <stop offset="1" stop-color="var(--wave-gold)" stop-opacity="0"/>
+            </linearGradient>
+
+            <!-- Una repetición de las cintas (1440 px de ancho) -->
+            <g id="cintas">
+              <path fill="url(#gGold)" d="M0 30 C240 0 480 0 720 30 C960 60 1200 60 1440 30 C1200 38 960 38 720 38 C480 8 240 8 0 38 Z"/>
+              <path fill="var(--wave-blue)" opacity=".85" d="M0 60 C240 30 480 30 720 60 C960 90 1200 90 1440 60 C1200 72 960 72 720 72 C480 42 240 42 0 72 Z"/>
+              <path fill="url(#gBlue)" d="M0 95 C240 65 480 65 720 95 C960 125 1200 125 1440 95 C1200 140 960 140 720 140 C480 110 240 110 0 140 Z"/>
+              <path fill="url(#gGold)" d="M0 142 C240 118 480 118 720 142 C960 166 1200 166 1440 142 C1200 150 960 150 720 150 C480 126 240 126 0 150 Z"/>
+              <path fill="url(#gNavy)" d="M0 168 C240 150 480 150 720 168 C960 186 1200 186 1440 168 L1440 200 L0 200 Z"/>
+            </g>
+          </defs>
+
+          <g class="cintas-loop">
+            <use href="#cintas" x="0"/>
+            <use href="#cintas" x="1440"/>
+          </g>
         </svg>
       </div>
     </section>
@@ -141,62 +159,48 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
     .hero {
     position: relative;
     overflow: hidden;
-    padding: var(--space-20) 0 calc(var(--space-16) + 110px);
+    padding: var(--space-20) 0 calc(var(--space-16) + 180px);
     border-bottom: 1px solid var(--color-border);
     background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 40%, var(--color-bg)) 0%, var(--color-bg) 100%);
   }
   .hero-inner { position: relative; z-index: 2; max-width: 760px; }
 
-  /* Ondas animadas (decorativas) */
-  .sivar-waves {
+  /* Ondas animadas (cintas) */
+  .waves {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    width: 100%;
-    height: 100px;
+    height: 180px;
     overflow: hidden;
-    line-height: 0;
     pointer-events: none;
     z-index: 1;
   }
-  .sivar-waves svg {
-    display: block;
+  .waves svg.flow {
     width: 100%;
     height: 100%;
-    overflow: visible;
+    display: block;
   }
-  .sivar-waves path {
-    fill: none;
-    stroke-width: 12;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
+  .cintas-loop {
+    animation: oleaje 18s linear infinite;
   }
-  .wave-blue {
-    stroke: var(--brand-blue);
-    will-change: transform;
-    animation: wave-updown-blue 5.5s ease-in-out infinite;
+  @keyframes oleaje {
+    from { transform: translateX(0); }
+    to { transform: translateX(-1440px); }
   }
-  .wave-yellow {
-    stroke: var(--brand-yellow);
-    will-change: transform;
-    animation: wave-updown-yellow 7s ease-in-out infinite;
+  .waves svg.flow {
+    animation: respiro 7s ease-in-out infinite alternate;
   }
-  @keyframes wave-updown-blue {
-    0%, 100% { transform: translateY(-12px) translateX(-6px); }
-    50% { transform: translateY(12px) translateX(6px); }
-  }
-  @keyframes wave-updown-yellow {
-    0%, 100% { transform: translateY(10px) translateX(6px); }
-    50% { transform: translateY(-10px) translateX(-6px); }
+  @keyframes respiro {
+    from { transform: translateY(0); }
+    to { transform: translateY(-6px); }
   }
   @media (max-width: 768px) {
-    .sivar-waves { height: 65px; }
-    .sivar-waves path { stroke-width: 9; }
+    .waves { height: 110px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sivar-waves path { animation: none; }
+    .cintas-loop,
+    .waves svg.flow { animation: none; }
   }
   .eyebrow {
     font-size: var(--text-sm);
