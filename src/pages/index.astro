@@ -366,7 +366,11 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
     }
   </script>
 
-  <!-- Ondas separador estilo Apple - bajo y sutil -->
+  <!-- Ondas separador estilo Apple -->
+  <div class="wave-divider" aria-hidden="true">
+    <canvas id="wave-sep"></canvas>
+  </div>
+
   <script>
     (() => {
       const canvas = document.getElementById("wave-sep");
@@ -374,60 +378,54 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
       const ctx = canvas.getContext("2d");
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // Configuración: separador bajo con 2 capas sutiles
+      // Capas de atrás hacia adelante. y = posición vertical relativa (0 arriba, 1 abajo)
+      // Altura: 64px - las capas se adaptan automáticamente con h * L.y
       const layers = [
-        { y: 0.35, amp: 8, freq: 0.015, speed: 1.0, phase: 0,   color: "--wave-blue", alpha: 0.3 },
-        { y: 0.55, amp: 6, freq: 0.018, speed: 1.3, phase: 2.0, color: "--wave-gold", alpha: 0.5 }
+        { y: 0.30, amp: 5, freq: 0.014, speed: 0.9, phase: 0,   color: "--wave-blue", alpha: 0.45 },
+        { y: 0.50, amp: 6, freq: 0.011, speed: 1.2, phase: 1.8, color: "--wave-gold", alpha: 0.85 },
+        { y: 0.70, amp: 7, freq: 0.013, speed: 1.6, phase: 3.4, color: "--wave-blue", alpha: 1 }
       ];
 
-      const FIXED_HEIGHT = 60; // Altura fija para separador
-      let animationId = null;
-
-      // Configurar canvas con dimensiones reales
-      const dpr = window.devicePixelRatio || 1;
-      canvas.height = FIXED_HEIGHT * dpr;
-      canvas.width = Math.round((window.innerWidth || 1440) * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      let i = 0;
 
       function draw() {
-        // Limpiar canvas con el ancho y altura real
-        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        const h = 64; // Altura fija del separador
+        const w = canvas.width;
+
+        // Limpiar canvas
+        ctx.clearRect(0, 0, w, h);
+
         layers.forEach((L) => {
           ctx.globalAlpha = L.alpha;
           ctx.beginPath();
-          ctx.moveTo(0, canvas.height / dpr);
-          const w = canvas.width / dpr;
+          ctx.moveTo(0, h);
           for (let x = 0; x <= w; x += 8) {
             const y =
-              (canvas.height / dpr) * L.y +
+              h * L.y +
               Math.sin(x * L.freq + i * L.speed + L.phase) * L.amp;
             ctx.lineTo(x, y);
           }
-          ctx.lineTo(w, canvas.height / dpr);
+          ctx.lineTo(w, h);
           ctx.closePath();
           // Relleno con color de variable CSS
           ctx.fillStyle = colorDe(L.color);
           ctx.fill();
         });
+
         ctx.globalAlpha = 1;
       }
 
       function loop() {
         i += 0.016; // ~60fps
         draw();
-        animationId = requestAnimationFrame(loop);
+        requestAnimationFrame(loop);
       }
 
-      // Iniciar solo si no hay reduced-motion
-      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reducedMotion) {
-        animationId = requestAnimationFrame(loop);
-      }
+      // Redimensionar canvas al ancho de la ventana
+      canvas.width = window.innerWidth;
+      canvas.height = 64;
 
-      // Función helper para obtener valor de variable CSS
-      function colorDe(varName) {
-        return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      }
+      if (!reduce) requestAnimationFrame(loop);
     })();
   </script>
 
@@ -579,4 +577,25 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
   @media (max-width: 420px) {
     .collections-grid { grid-template-columns: 1fr; }
   }
+}
+
+/* --- Wave Divider ---
+   Separador de ondas estilo Apple, 64px de alto.
+   Las capas del canvas se adaptan automáticamente con h * L.y
+   Altura: 64px (ajustable en CSS si se necesita)
+   Colores: --wave-blue y --wave-gold (variables SIVAR)
+*/
+.wave-divider {
+  position: relative;
+  height: 64px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.wave-divider canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 </style>
