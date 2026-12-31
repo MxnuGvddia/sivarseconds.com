@@ -12,10 +12,6 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
   <Header />
   <main id="contenido">
     <section class="hero" aria-label="Presentación">
-      <div class="hero-bg" aria-hidden="true">
-        <div class="hero-wave hero-wave--blue"></div>
-        <div class="hero-wave hero-wave--gold"></div>
-      </div>
       <div class="container-shell hero-inner">
         <p class="eyebrow">Moda sostenible en El Salvador</p>
         <h1 class="hero-title">
@@ -30,6 +26,24 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
           <Button href="/catalogo/?oferta=1" variant="secondary">Ofertas</Button>
         </div>
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
+      </div>
+      <div class="waves" aria-hidden="true">
+        <div class="wave-layer wave-blue">
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path d="M0 80 C180 20 360 20 540 80 S900 140 1080 80 S1350 20 1440 80"/>
+          </svg>
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path d="M0 80 C180 20 360 20 540 80 S900 140 1080 80 S1350 20 1440 80"/>
+          </svg>
+        </div>
+        <div class="wave-layer wave-gold">
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path d="M0 110 C240 60 420 60 600 110 S960 160 1200 100 S1380 70 1440 110"/>
+          </svg>
+          <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path d="M0 110 C240 60 420 60 600 110 S960 160 1200 100 S1380 70 1440 110"/>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -126,29 +140,62 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
 </BaseLayout>
 
 <style>
-  .hero {
+    .hero {
     position: relative;
     overflow: hidden;
-    padding: var(--space-20) 0 var(--space-16);
+    padding: var(--space-20) 0 calc(var(--space-16) + 120px);
     border-bottom: 1px solid var(--color-border);
     background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 40%, var(--color-bg)) 0%, var(--color-bg) 100%);
   }
-  .hero-bg { position: absolute; inset: 0; pointer-events: none; }
-  .hero-wave {
+  .hero-inner { position: relative; z-index: 2; max-width: 760px; }
+
+  /* Ondas animadas (decorativas) */
+  .waves {
     position: absolute;
-    border-radius: 50%;
-    filter: blur(2px);
-    opacity: 0.35;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
   }
-  .hero-wave--blue {
-    width: 520px; height: 520px; right: -80px; top: -120px;
-    background: radial-gradient(circle at 30% 30%, var(--color-accent), transparent 68%);
+  .wave-layer {
+    display: flex;
+    width: 200%;
+    height: 100%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
   }
-  .hero-wave--gold {
-    width: 420px; height: 420px; right: 120px; bottom: -140px;
-    background: radial-gradient(circle at 30% 30%, var(--color-primary), transparent 70%);
+  .wave-layer svg {
+    width: 50%;
+    height: 100%;
+    flex: none;
+    display: block;
   }
-  .hero-inner { position: relative; max-width: 760px; }
+  .wave-layer path {
+    fill: none;
+    stroke-width: 10;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .wave-blue path { stroke: var(--brand-blue); }
+  .wave-gold path { stroke: var(--brand-yellow); }
+  .wave-blue { animation: drift 14s linear infinite; }
+  .wave-gold { animation: drift-rev 20s linear infinite; }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes drift-rev {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wave-layer { animation: none !important; }
+  }
   .eyebrow {
     font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
