@@ -28,37 +28,43 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
       <div class="waves" aria-hidden="true">
-        <svg class="flow" viewBox="0 0 2880 200" preserveAspectRatio="none">
+        <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
           <defs>
             <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="var(--wave-blue-top)"/>
               <stop offset="1" stop-color="var(--wave-blue-bottom)"/>
             </linearGradient>
-            <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="var(--wave-navy-top)"/>
-              <stop offset="1" stop-color="var(--wave-navy-bottom)"/>
-            </linearGradient>
-            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="var(--wave-gold)" stop-opacity="0"/>
-              <stop offset=".35" stop-color="var(--wave-gold)"/>
-              <stop offset=".7" stop-color="var(--wave-gold)"/>
-              <stop offset="1" stop-color="var(--wave-gold)" stop-opacity="0"/>
-            </linearGradient>
-
-            <!-- Una repetición de las cintas (1440 px de ancho) -->
-            <g id="cintas">
-              <path fill="url(#gGold)" d="M0 30 C240 0 480 0 720 30 C960 60 1200 60 1440 30 C1200 38 960 38 720 38 C480 8 240 8 0 38 Z"/>
-              <path fill="var(--wave-blue)" opacity=".85" d="M0 60 C240 30 480 30 720 60 C960 90 1200 90 1440 60 C1200 72 960 72 720 72 C480 42 240 42 0 72 Z"/>
-              <path fill="url(#gBlue)" d="M0 95 C240 65 480 65 720 95 C960 125 1200 125 1440 95 C1200 140 960 140 720 140 C480 110 240 110 0 140 Z"/>
-              <path fill="url(#gGold)" d="M0 142 C240 118 480 118 720 142 C960 166 1200 166 1440 142 C1200 150 960 150 720 150 C480 126 240 126 0 150 Z"/>
-              <path fill="url(#gNavy)" d="M0 168 C240 150 480 150 720 168 C960 186 1200 186 1440 168 L1440 200 L0 200 Z"/>
-            </g>
           </defs>
 
-          <g class="cintas-loop">
-            <use href="#cintas" x="0"/>
-            <use href="#cintas" x="1440"/>
-          </g>
+          <!-- Cinta dorada superior -->
+          <path fill="var(--wave-gold)" d="M0 40 C480 6 960 8 1440 34 C960 30 480 36 0 58 Z">
+            <animate attributeName="d" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+              values="M0 40 C480 6 960 8 1440 34 C960 30 480 36 0 58 Z;M0 52 C480 30 960 22 1440 46 C960 48 480 54 0 66 Z;M0 40 C480 6 960 8 1440 34 C960 30 480 36 0 58 Z"/>
+          </path>
+
+          <!-- Cinta azul delgada -->
+          <path fill="var(--wave-blue)" d="M0 74 C480 50 960 46 1440 66 C960 72 480 80 0 90 Z">
+            <animate attributeName="d" dur="10s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+              values="M0 74 C480 50 960 46 1440 66 C960 72 480 80 0 90 Z;M0 84 C480 60 960 60 1440 78 C960 84 480 92 0 102 Z;M0 74 C480 50 960 46 1440 66 C960 72 480 80 0 90 Z"/>
+          </path>
+
+          <!-- Banda azul grande con degradado -->
+          <path fill="url(#gBlue)" d="M0 110 C480 82 960 84 1440 110 C960 124 480 138 0 150 Z">
+            <animate attributeName="d" dur="11s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+              values="M0 110 C480 82 960 84 1440 110 C960 124 480 138 0 150 Z;M0 118 C480 96 960 100 1440 122 C960 134 480 146 0 158 Z;M0 110 C480 82 960 84 1440 110 C960 124 480 138 0 150 Z"/>
+          </path>
+
+          <!-- Cinta dorada inferior -->
+          <path fill="var(--wave-gold)" d="M0 158 C480 140 960 142 1440 160 C960 168 480 172 0 176 Z">
+            <animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+              values="M0 158 C480 140 960 142 1440 160 C960 168 480 172 0 176 Z;M0 166 C480 146 960 150 1440 170 C960 176 480 180 0 184 Z;M0 158 C480 140 960 142 1440 160 C960 168 480 172 0 176 Z"/>
+          </path>
+
+          <!-- Base azul marino -->
+          <path fill="var(--wave-navy)" d="M0 176 C480 164 960 170 1440 178 L1440 200 L0 200 Z">
+            <animate attributeName="d" dur="12s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"
+              values="M0 176 C480 164 960 170 1440 178 L1440 200 L0 200 Z;M0 182 C480 170 960 176 1440 184 L1440 200 L0 200 Z;M0 176 C480 164 960 170 1440 178 L1440 200 L0 200 Z"/>
+          </path>
         </svg>
       </div>
     </section>
@@ -153,10 +159,15 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
     </section>
   </main>
   <Footer />
+  <script is:inline>
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll(".waves animate").forEach(a => a.remove());
+    }
+  </script>
 </BaseLayout>
 
 <style>
-    .hero {
+  .hero {
     position: relative;
     overflow: hidden;
     padding: var(--space-20) 0 calc(var(--space-16) + 180px);
@@ -165,7 +176,7 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
   }
   .hero-inner { position: relative; z-index: 2; max-width: 760px; }
 
-  /* Ondas animadas (cintas) */
+  /* Ondas animadas (una forma por cinta, movimiento SMIL) */
   .waves {
     position: absolute;
     left: 0;
@@ -176,31 +187,13 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
     pointer-events: none;
     z-index: 1;
   }
-  .waves svg.flow {
+  .waves svg {
     width: 100%;
     height: 100%;
     display: block;
   }
-  .cintas-loop {
-    animation: oleaje 18s linear infinite;
-  }
-  @keyframes oleaje {
-    from { transform: translateX(0); }
-    to { transform: translateX(-1440px); }
-  }
-  .waves svg.flow {
-    animation: respiro 7s ease-in-out infinite alternate;
-  }
-  @keyframes respiro {
-    from { transform: translateY(0); }
-    to { transform: translateY(-6px); }
-  }
   @media (max-width: 768px) {
     .waves { height: 110px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cintas-loop,
-    .waves svg.flow { animation: none; }
   }
   .eyebrow {
     font-size: var(--text-sm);
