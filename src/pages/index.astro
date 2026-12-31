@@ -27,27 +27,21 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
         </div>
         <p class="hero-note">Envío incluido al comprar 2 o más prendas.</p>
       </div>
-      <div class="waves" aria-hidden="true">
-        <div class="wave-bob wave-bob--blue">
-          <div class="wave-layer wave-blue">
-            <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
-              <path d="M0,90 C120,10 240,10 360,90 C480,170 600,170 720,90 C840,10 960,10 1080,90 C1200,170 1320,170 1440,90"/>
-            </svg>
-            <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
-              <path d="M0,90 C120,10 240,10 360,90 C480,170 600,170 720,90 C840,10 960,10 1080,90 C1200,170 1320,170 1440,90"/>
-            </svg>
-          </div>
-        </div>
-        <div class="wave-bob wave-bob--gold">
-          <div class="wave-layer wave-gold">
-            <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
-              <path d="M0,120 C160,40 280,40 420,110 C560,180 700,170 840,100 C980,30 1140,40 1260,100 C1340,140 1400,130 1440,120"/>
-            </svg>
-            <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
-              <path d="M0,120 C160,40 280,40 420,110 C560,180 700,170 840,100 C980,30 1140,40 1260,100 C1340,140 1400,130 1440,120"/>
-            </svg>
-          </div>
-        </div>
+      <div class="sivar-waves" aria-hidden="true">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path class="wave-blue"
+            d="M-100 65
+               C180 5, 300 5, 520 55
+               S850 105, 1080 55
+               S1370 5, 1540 45
+               S1750 85, 1840 65" />
+          <path class="wave-yellow"
+            d="M-100 78
+               C180 18, 300 18, 520 68
+               S850 118, 1080 68
+               S1370 18, 1540 58
+               S1750 98, 1840 78" />
+        </svg>
       </div>
     </section>
 
@@ -147,75 +141,60 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
     .hero {
     position: relative;
     overflow: hidden;
-    padding: var(--space-20) 0 calc(var(--space-16) + 150px);
+    padding: var(--space-20) 0 calc(var(--space-16) + 110px);
     border-bottom: 1px solid var(--color-border);
     background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 40%, var(--color-bg)) 0%, var(--color-bg) 100%);
   }
   .hero-inner { position: relative; z-index: 2; max-width: 760px; }
 
   /* Ondas animadas (decorativas) */
-  .waves {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 150px;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .wave-bob {
+  .sivar-waves {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 100%;
+    height: 100px;
+    overflow: hidden;
+    line-height: 0;
+    pointer-events: none;
+    z-index: 1;
   }
-  .wave-bob--blue { animation: swell 6s ease-in-out infinite; }
-  .wave-bob--gold { animation: swell 8s ease-in-out infinite reverse; bottom: -10px; }
-  .wave-layer {
-    display: flex;
-    width: 200%;
-    height: 100%;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    will-change: transform;
-  }
-  .wave-layer svg {
-    width: 50%;
-    height: 100%;
-    flex: none;
+  .sivar-waves svg {
     display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
-  .wave-layer path {
+  .sivar-waves path {
     fill: none;
-    stroke-width: 10;
+    stroke-width: 12;
     stroke-linecap: round;
+    stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
   }
-  .wave-blue path { stroke: var(--brand-blue); }
-  .wave-gold path { stroke: var(--brand-yellow); }
-  .wave-blue { animation: drift 10s linear infinite; }
-  .wave-gold { animation: drift-rev 14s linear infinite; opacity: 0.95; }
-
-  @keyframes drift {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+  .wave-blue {
+    stroke: var(--brand-blue);
+    animation: blue-motion 9s ease-in-out infinite alternate;
   }
-  @keyframes drift-rev {
-    from { transform: translateX(-50%); }
-    to { transform: translateX(0); }
+  .wave-yellow {
+    stroke: var(--brand-yellow);
+    animation: yellow-motion 11s ease-in-out infinite alternate;
   }
-  @keyframes swell {
-    0%, 100% { transform: translateY(0px) scaleY(1); }
-    25% { transform: translateY(-8px) scaleY(1.04); }
-    50% { transform: translateY(4px) scaleY(0.98); }
-    75% { transform: translateY(-5px) scaleY(1.02); }
+  @keyframes blue-motion {
+    0% { transform: translateX(-15px) translateY(3px); }
+    100% { transform: translateX(15px) translateY(-3px); }
+  }
+  @keyframes yellow-motion {
+    0% { transform: translateX(15px) translateY(-2px); }
+    100% { transform: translateX(-15px) translateY(2px); }
+  }
+  @media (max-width: 768px) {
+    .sivar-waves { height: 65px; }
+    .sivar-waves path { stroke-width: 9; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wave-layer, .wave-bob { animation: none !important; }
+    .sivar-waves path { animation: none; }
   }
   .eyebrow {
     font-size: var(--text-sm);
