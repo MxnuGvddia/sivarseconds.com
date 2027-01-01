@@ -12,7 +12,7 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
 <BaseLayout title="SIVAR Seconds | Ropa de segunda mano con estilo">
   <Header />
   <main id="contenido">
-    <section class="hero" aria-label="Presentación">
+    <section class="hero" aria-label="Presentación" style="padding-bottom: var(--space-16);">
       <div class="container-shell hero-inner">
         <p class="eyebrow">Moda sostenible en El Salvador</p>
         <h1 class="hero-title">
@@ -305,6 +305,9 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
           <p class="benefit-text">Encuentra marcas originales a precios accesibles.</p>
         </div>
       </div>
+      <div class="wave-divider" aria-hidden="true" style="height: 64px; margin-top: var(--space-4);">
+        <canvas id="wave-sep"></canvas>
+      </div>
     </section>
 
     <section class="section" aria-labelledby="destacados-title">
@@ -584,9 +587,9 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
 }
 
 /* --- Wave Divider ---
-   Separador de ondas estilo Apple, 64px de alto.
+   Separador de ondas estilo Apple, integrado en el padding del hero.
    Las capas del canvas se adaptan automáticamente con h * L.y
-   Altura: 64px (ajustable en CSS si se necesita)
+   Altura: 64px (definida en el estilo inline del div)
    Colores: --wave-blue y --wave-gold (variables SIVAR)
 */
 .wave-divider {
@@ -594,6 +597,7 @@ const destacados = products.filter((p) => p.estado === "disponible").slice(0, 4)
   height: 64px;
   overflow: hidden;
   background: var(--bg);
+  margin-top: var(--space-4);
 }
 .wave-divider canvas {
   position: absolute;
